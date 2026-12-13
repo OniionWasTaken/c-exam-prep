@@ -465,47 +465,47 @@ host serves it:
 
 - **Netlify Drop** (<https://app.netlify.com/drop>) takes the zip with no
   account and gives you a public URL straight away.
-- **GitHub Pages**: already wired up. See the section below.
+- **GitHub Pages**: already live. See the section below.
 - Any web space you already have: copy `web/` into it.
 
-### GitHub Pages
+### GitHub Pages - live
 
-This folder is a git repository with a workflow at
-`.github/workflows/pages.yml` that publishes **`web/`** - and only `web/` - to
-GitHub Pages on every push to `main`.
+| | |
+|---|---|
+| **Site** | <https://oniionwastaken.github.io/c-exam-prep/> |
+| **Repository** | <https://github.com/OniionWasTaken/c-exam-prep> |
 
-To put it live:
+Open the site from any device. No account, no sign-in.
 
-1. Create an empty repository at <https://github.com/new>. **Public**, and do
-   not let it add a README, .gitignore or licence - this folder already has
-   them, and an initialised repository makes the first push conflict.
-2. Connect and push:
-
-   ```powershell
-   git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
-   git push -u origin main
-   ```
-
-   The first push opens a browser window to sign in to GitHub. Windows stores
-   the result, so later pushes are silent.
-3. In the repository: **Settings -> Pages -> Source -> GitHub Actions**.
-4. Watch the **Actions** tab. When the "Deploy site to Pages" run goes green
-   the site is at `https://YOUR-USERNAME.github.io/YOUR-REPO/`, open from any
-   device with no sign-in.
-
-After that, `git add -A; git commit -m "..."; git push` redeploys it.
-
-Commits are attributed to whatever `git config user.email` says. The repository
-is set to a placeholder so your university address does not end up in a public
-commit log. Once you know your GitHub username, set the matching private
-address:
+`.github/workflows/pages.yml` publishes **`web/`** - and only `web/` - on every
+push to `main`. To change the site, edit the files and:
 
 ```powershell
-git config user.email "YOUR-USERNAME@users.noreply.github.com"
+git add -A
+git commit -m "what changed"
+git push
 ```
 
-Only `web/` is published. The rest of the repository is visible as source but
-is never served as a web page, which is the point of the next paragraph.
+The deploy takes about twenty seconds. Watch it with `gh run watch`, or on the
+repository's **Actions** tab.
+
+After editing any content, refresh the published copies first, or the live site
+keeps serving the old questions:
+
+```powershell
+copy sections\c-programming\*.json web\data\
+powershell -ExecutionPolicy Bypass -File tools\verify.ps1
+git add -A
+git commit -m "new questions"
+git push
+```
+
+Commits are attributed to `OniionWasTaken@users.noreply.github.com`, GitHub's
+private address for your account, so your university address stays out of the
+public commit log.
+
+Only `web/` is served as a web page. The rest of the repository is readable as
+source but never served, which is the point of the next paragraph.
 
 Do not put the `sections/`, `server.ps1` or `app.py` files on a public host.
 They are the local app, and the server is meant for 127.0.0.1 only - it
