@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Exam Prep</title>
+<meta name="claude:search" content="A revision webapp for a university C programming course. It has three study modes: timed multiple-choice exams with a question navigator and a full answer review, predict-the-output tracing drills where you type what a code fragment prints and then read a step-by-step trace, and a reference of coding challenges with worked solutions explained line by line. Scores and weak topics are kept in the browser. Like a quiz app or flashcard trainer for C syntax, operators, pointers and the standard library.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="top">
+  <span class="brand">C Exam Prep</span>
+  <nav id="nav">
+    <a href="#home" data-view="home">Home</a>
+    <a href="#drills" data-view="drills">Predict the output</a>
+    <a href="#exam" data-view="exam">Exam mode</a>
+    <a href="#challenges" data-view="challenges">Challenges</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="gccbadge" id="bankinfo"></span>
+</header>
+
+<main id="main">
+
+<!-- ================= HOME ================= -->
+<section id="view-home" class="view">
+  <h1>C Programming revision</h1>
+  <p class="lede">EE 251 / COE 281. Everything here was checked against a real compiler: every
+  expected output was produced by <code>gcc -Wall -Wextra -std=c11</code>, not written from memory.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <h3 style="margin-top:0">Predict the output</h3>
+      <p class="small"><strong id="n-drills">0</strong> short fragments in the style of your quiz papers.
+      Type what it prints, then read a step-by-step trace.</p>
+      <a class="btn primary" href="#drills">Start drilling</a>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Exam mode</h3>
+      <p class="small"><strong id="n-mcqs">0</strong> multiple-choice questions. Countdown, one question
+      at a time, nothing revealed until you submit, then a full review.</p>
+      <a class="btn primary" href="#exam">Sit an exam</a>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Challenges</h3>
+      <p class="small"><strong id="n-challenges">0</strong> problems with worked solutions explained
+      line by line, and a self-check for your output.</p>
+      <a class="btn primary" href="#challenges">Open</a>
+    </div>
+  </div>
+
+  <div class="card notice">
+    <h3 style="margin-top:0">About compiling</h3>
+    <p class="small" style="margin-bottom:0">A web page cannot run <code>gcc</code>, so this hosted copy
+    does not compile your code. Everything else works exactly the same. The challenge section lets you
+    paste what your program printed and checks it against the real expected output for each test case.
+    The local version of this app (<code>start.bat</code> on your laptop) does compile and run your C
+    with the gcc that came with Code::Blocks.</p>
+  </div>
+
+  <h2>Your progress</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Recent attempts</h3>
+      <div id="attempts"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Weakest topics</h3>
+      <p class="small muted" style="margin-top:0">Topics you get wrong most often, across exams and drills.</p>
+      <div id="weak"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <button id="clear" class="danger">Clear saved progress</button>
+      <span class="small muted">Kept in this browser only. Nothing is uploaded.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DRILLS ================= -->
+<section id="view-drills" class="view">
+  <h1>Predict the output</h1>
+  <p class="lede" id="drill-intro"></p>
+
+  <div class="card">
+    <div class="row">
+      <label class="field" style="margin:0">
+        <span>Difficulty</span>
+        <select id="d-difficulty">
+          <option value="Mixed" selected>Mixed</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </label>
+      <label class="field" style="margin:0">
+        <span>Topic</span>
+        <select id="d-topic"><option value="all" selected>All topics</option></select>
+      </label>
+      <label class="field" style="margin:0">
+        <span>Order</span>
+        <select id="d-order">
+          <option value="shuffle" selected>Shuffled</option>
+          <option value="inorder">In order</option>
+        </select>
+      </label>
+      <span class="spacer" style="flex:1"></span>
+      <button id="d-restart">Start again</button>
+    </div>
+    <p class="small muted" id="d-streak" style="margin:10px 0 0"></p>
+  </div>
+
+  <div id="drill"></div>
+</section>
+
+<!-- ================= EXAM ================= -->
+<section id="view-exam" class="view">
+
+  <div id="exam-setup">
+    <h1>Exam mode</h1>
+    <p class="lede">One question at a time, a countdown, and no answers until you submit.</p>
+    <div class="card" style="max-width:560px">
+      <label class="field">
+        <span>Difficulty</span>
+        <select id="e-difficulty">
+          <option value="Mixed" selected>Mixed</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Number of questions</span>
+        <select id="e-count">
+          <option value="10">10</option>
+          <option value="20" selected>20</option>
+          <option value="all">Full set</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Question type</span>
+        <select id="e-qtype">
+          <option value="all" selected>Both kinds</option>
+          <option value="output">Predict the output only</option>
+          <option value="knowledge">Library and theory only</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Time</span>
+        <select id="e-minutes">
+          <option value="auto" selected>Auto (90 s per question)</option>
+          <option value="10">10 minutes</option>
+          <option value="20">20 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60">60 minutes</option>
+          <option value="0">No limit</option>
+        </select>
+      </label>
+      <p class="small muted">Question order and answer order are shuffled on every attempt.</p>
+      <button id="e-start" class="primary">Start exam</button>
+      <p id="e-msg" class="small" style="color:var(--bad)"></p>
+    </div>
+  </div>
+
+  <div id="exam-run" class="hidden">
+    <div class="examhead">
+      <span class="timer" id="e-timer">--:--</span>
+      <span class="muted" id="e-progress"></span>
+      <span class="spacer" style="flex:1"></span>
+      <button id="e-mark">Mark for review</button>
+      <button id="e-submit" class="primary">Submit exam</button>
+    </div>
+    <div class="grid2" style="grid-template-columns: 1fr 260px">
+      <div>
+        <div class="card" id="e-qcard"></div>
+        <div class="row">
+          <button id="e-prev">&larr; Previous</button>
+          <button id="e-next">Next &rarr;</button>
+          <span class="spacer" style="flex:1"></span>
+          <button id="e-clear">Clear answer</button>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3 style="margin-top:0">Questions</h3>
+          <div class="navgrid" id="e-navgrid"></div>
+          <p class="small muted" style="margin-top:12px">Blue = answered &middot; Yellow = marked</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="exam-results" class="hidden">
+    <h1>Result</h1>
+    <div class="card">
+      <div class="row" style="gap:28px">
+        <div>
+          <div class="scorebig" id="e-scorebig"></div>
+          <div class="muted" id="e-scoresub"></div>
+        </div>
+        <div style="flex:1"><table class="data" id="e-bytopic"></table></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button id="e-again" class="primary">New exam</button>
+        <a class="btn" href="#home">Home</a>
+      </div>
+    </div>
+    <h2>Review every question</h2>
+    <div class="row" style="margin-bottom:12px">
+      <button id="e-filterall" class="primary">All</button>
+      <button id="e-filterwrong">Wrong and skipped only</button>
+    </div>
+    <div id="e-review"></div>
+  </div>
+
+</section>
+
+<!-- ================= CHALLENGES ================= -->
+<section id="view-challenges" class="view">
+  <div class="split">
+    <div class="card listnav" id="c-list"></div>
+    <div id="c-detail"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- in-page replacement for confirm(), which a hosted page cannot use -->
+<div id="ask" class="askback hidden">
+  <div class="card askbox">
+    <p id="ask-text" style="margin-top:0"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button id="ask-no">Cancel</button>
+      <button id="ask-yes" class="primary">Yes</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,663 @@
+{
+  "section": "c-programming",
+  "challenges": [
+    {
+      "id": "c01",
+      "title": "Sensor datasheet",
+      "difficulty": "Easy",
+      "topic": "Variables and data types",
+      "statement": "A TS100 temperature sensor has these figures on its datasheet: supply 3.3 V, measuring range -40 to 125 degrees C, resolution 0.0625 degrees C.\n\nDeclare one variable for each figure, choosing a sensible type for each, and print them in the layout below. The last line prints how many bytes an int, a short, a char and a double take on this machine, using sizeof.\n\nThe voltage is printed to 2 decimal places and the resolution to 4.",
+      "notes": "sizeof gives a value of type size_t, so print it with %zu.",
+      "starter": "#include <stdio.h>\n\nint main(void)\n{\n    /* your code here */\n    return 0;\n}\n",
+      "samples": [
+        {
+          "input": "(no input)",
+          "output": "Model      : TS100\nSupply     : 3.30 V\nRange      : -40 to 125 C\nResolution : 0.0625 C\nBytes used : 4 2 1 8"
+        }
+      ],
+      "tests": [
+        {
+          "name": "Prints the datasheet",
+          "stdin": "",
+          "expected_stdout": "Model      : TS100\nSupply     : 3.30 V\nRange      : -40 to 125 C\nResolution : 0.0625 C\nBytes used : 4 2 1 8\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n\nint main(void)\n{\n    char model[] = \"TS100\";\n    double supply = 3.3;\n    int t_min = -40;\n    int t_max = 125;\n    double resolution = 0.0625;\n\n    printf(\"Model      : %s\\n\", model);\n    printf(\"Supply     : %.2f V\\n\", supply);\n    printf(\"Range      : %d to %d C\\n\", t_min, t_max);\n    printf(\"Resolution : %.4f C\\n\", resolution);\n    printf(\"Bytes used : %zu %zu %zu %zu\\n\",\n           sizeof(int), sizeof(short), sizeof(char), sizeof(double));\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "1", "code": "#include <stdio.h>", "text": "Brings in the declaration of printf. Without it gcc has no idea what printf is and warns about an implicit declaration." },
+        { "line": "3", "code": "int main(void)", "text": "Where the program starts. (void) says main takes no arguments, which is more precise than leaving the brackets empty." },
+        { "line": "5", "code": "char model[] = \"TS100\";", "text": "A string is an array of char. Writing [] with no size lets the compiler count: 5 letters plus the hidden '\\0' terminator makes 6 bytes." },
+        { "line": "6", "code": "double supply = 3.3;", "text": "3.3 is not a whole number, so it needs a floating-point type. double is the normal choice; float is only worth it when memory is tight." },
+        { "line": "7-8", "code": "int t_min = -40; int t_max = 125;", "text": "Whole numbers, one of them negative, so a signed int is right. An unsigned type here would turn -40 into a huge positive number." },
+        { "line": "9", "code": "double resolution = 0.0625;", "text": "0.0625 is 1/16, which a double stores exactly. Most decimals do not store exactly, which is why you compare doubles with a tolerance rather than with ==." },
+        { "line": "11", "code": "printf(\"Model      : %s\\n\", model);", "text": "%s expects a char pointer and prints characters until it hits '\\0'. The array name decays to a pointer to its first element." },
+        { "line": "12", "code": "printf(\"Supply     : %.2f V\\n\", supply);", "text": "%.2f means fixed-point with exactly 2 digits after the point, so 3.3 comes out as 3.30." },
+        { "line": "13", "code": "printf(\"Range      : %d to %d C\\n\", ...);", "text": "Two %d conversions, so two int arguments, taken left to right." },
+        { "line": "14", "code": "printf(\"Resolution : %.4f C\\n\", resolution);", "text": "Four decimal places this time: 0.0625." },
+        { "line": "15-16", "code": "printf(\"Bytes used : %zu ...\", sizeof(int), ...);", "text": "sizeof reports the size in bytes of a type. Its result has type size_t, which is unsigned, so the matching conversion is %zu. Using %d here is a format mismatch and gcc -Wall will say so." },
+        { "line": "17", "code": "return 0;", "text": "Tells the operating system the program finished normally. Any other value means something went wrong." }
+      ],
+      "takeaway": "Pick the type from the data: whole or fractional, signed or not, how big. sizeof answers 'how big' for you instead of you guessing."
+    },
+
+    {
+      "id": "c02",
+      "title": "Seconds to hours, minutes and seconds",
+      "difficulty": "Easy",
+      "topic": "Operators",
+      "statement": "A data logger reports an uptime as a whole number of seconds. Read that number from the input and break it into hours, minutes and seconds.\n\nUse only integer division (/) and remainder (%). Do not use any floating point.",
+      "notes": "Remember that integer division throws away the fraction: 3725 / 3600 is 1, not 1.03.",
+      "starter": "#include <stdio.h>\n\nint main(void)\n{\n    int total;\n    if (scanf(\"%d\", &total) != 1) {\n        return 1;\n    }\n\n    /* your code here */\n\n    return 0;\n}\n",
+      "samples": [
+        { "input": "3725", "output": "3725 s = 1 h 2 min 5 s" }
+      ],
+      "tests": [
+        { "name": "One hour and a bit", "stdin": "3725\n", "expected_stdout": "3725 s = 1 h 2 min 5 s\n" },
+        { "name": "Under a minute", "stdin": "59\n", "expected_stdout": "59 s = 0 h 0 min 59 s\n" },
+        { "name": "One second short of a day", "stdin": "86399\n", "expected_stdout": "86399 s = 23 h 59 min 59 s\n" },
+        { "name": "Exactly two hours", "stdin": "7200\n", "expected_stdout": "7200 s = 2 h 0 min 0 s\n" }
+      ],
+      "solution": "#include <stdio.h>\n\nint main(void)\n{\n    int total;\n    if (scanf(\"%d\", &total) != 1) {\n        return 1;\n    }\n\n    int hours   = total / 3600;\n    int minutes = (total % 3600) / 60;\n    int seconds = total % 60;\n\n    printf(\"%d s = %d h %d min %d s\\n\", total, hours, minutes, seconds);\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "5", "code": "int total;", "text": "Somewhere to put the number that is read in. It has no value yet, so nothing may read it until scanf has filled it." },
+        { "line": "6", "code": "if (scanf(\"%d\", &total) != 1)", "text": "scanf returns how many items it managed to convert. Checking that it is 1 is the habit that saves you when the input is empty or not a number. The & is required: scanf needs the address so it can write into total." },
+        { "line": "7", "code": "return 1;", "text": "A non-zero return from main means failure. Without this check the program would carry on using an uninitialised variable." },
+        { "line": "10", "code": "int hours = total / 3600;", "text": "3600 seconds in an hour. Both sides are int, so this is integer division and the leftover seconds are simply dropped." },
+        { "line": "11", "code": "int minutes = (total % 3600) / 60;", "text": "total % 3600 is the part that did not make a whole hour. Dividing that by 60 gives whole minutes. The brackets matter: % and / have the same precedence and group left to right, so without them you would still get the right answer here, but writing the brackets makes the intent obvious." },
+        { "line": "12", "code": "int seconds = total % 60;", "text": "The remainder after taking out whole minutes. You do not need to subtract the hours first, because a whole hour is also a whole number of minutes." },
+        { "line": "14", "code": "printf(\"%d s = %d h %d min %d s\\n\", ...);", "text": "Four %d conversions matched with four int arguments in the same order." }
+      ],
+      "takeaway": "/ and % on ints are a pair: / gives you how many whole ones fit, % gives you what is left over."
+    },
+
+    {
+      "id": "c03",
+      "title": "Battery state from a cell voltage",
+      "difficulty": "Easy",
+      "topic": "If / else",
+      "statement": "A lithium cell is classified from its terminal voltage:\n\n4.00 V and above  -> Full\n3.70 V up to 4.00 -> Good\n3.40 V up to 3.70 -> Low\nbelow 3.40 V      -> Critical\n\nRead one voltage and print the classification.",
+      "notes": "Test the highest band first, then work down. That way each test only has to check one end of its band.",
+      "starter": "#include <stdio.h>\n\nint main(void)\n{\n    double v;\n    if (scanf(\"%lf\", &v) != 1) {\n        return 1;\n    }\n\n    /* your code here */\n\n    return 0;\n}\n",
+      "samples": [
+        { "input": "3.85", "output": "3.85 V -> Good" }
+      ],
+      "tests": [
+        { "name": "Full", "stdin": "4.10\n", "expected_stdout": "4.10 V -> Full\n" },
+        { "name": "Good", "stdin": "3.85\n", "expected_stdout": "3.85 V -> Good\n" },
+        { "name": "Low", "stdin": "3.50\n", "expected_stdout": "3.50 V -> Low\n" },
+        { "name": "Critical", "stdin": "3.20\n", "expected_stdout": "3.20 V -> Critical\n" },
+        { "name": "Exactly on a boundary", "stdin": "3.70\n", "expected_stdout": "3.70 V -> Good\n" }
+      ],
+      "solution": "#include <stdio.h>\n\nint main(void)\n{\n    double v;\n    if (scanf(\"%lf\", &v) != 1) {\n        return 1;\n    }\n\n    const char *state;\n\n    if (v >= 4.00) {\n        state = \"Full\";\n    } else if (v >= 3.70) {\n        state = \"Good\";\n    } else if (v >= 3.40) {\n        state = \"Low\";\n    } else {\n        state = \"Critical\";\n    }\n\n    printf(\"%.2f V -> %s\\n\", v, state);\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "6", "code": "scanf(\"%lf\", &v)", "text": "Reading a double needs %lf. %f in scanf means float, and passing a double* to it is a mismatch that corrupts memory. In printf it is the other way round: %f is correct for a double." },
+        { "line": "10", "code": "const char *state;", "text": "A pointer to characters that we will aim at one of the four string literals. const says we will not try to modify what it points at, which is important because string literals must not be written to." },
+        { "line": "12", "code": "if (v >= 4.00) {", "text": "The top band first. >= includes exactly 4.00 in Full." },
+        { "line": "14", "code": "} else if (v >= 3.70) {", "text": "This line is only reached when v is below 4.00, so the test only has to check the lower edge. That is the whole reason for chaining with else if." },
+        { "line": "16", "code": "} else if (v >= 3.40) {", "text": "Same idea one band down." },
+        { "line": "18", "code": "} else {", "text": "Everything that fell through. A final else means there is no voltage the program has no answer for." },
+        { "line": "22", "code": "printf(\"%.2f V -> %s\\n\", v, state);", "text": "%.2f for the number and %s for the chosen word, in that order." }
+      ],
+      "takeaway": "A chain of else if tests bands in order. Without else, every if runs and the last one wins, which is the classic bug in this kind of question."
+    },
+
+    {
+      "id": "c04",
+      "title": "Resistor colour bands",
+      "difficulty": "Easy",
+      "topic": "Switch",
+      "statement": "Resistor colour codes map a digit to a colour: 0 black, 1 brown, 2 red, 3 orange, 4 yellow, 5 green, 6 blue, 7 violet, 8 grey, 9 white.\n\nRead one integer and print the matching colour. Anything that is not 0 to 9 prints unknown.\n\nUse a switch statement, not a chain of if / else.",
+      "notes": "Every case needs its own break, or control falls through into the next case.",
+      "starter": "#include <stdio.h>\n\nint main(void)\n{\n    int digit;\n    if (scanf(\"%d\", &digit) != 1) {\n        return 1;\n    }\n\n    /* your code here */\n\n    return 0;\n}\n",
+      "samples": [
+        { "input": "4", "output": "4 -> yellow" }
+      ],
+      "tests": [
+        { "name": "Zero", "stdin": "0\n", "expected_stdout": "0 -> black\n" },
+        { "name": "Middle of the range", "stdin": "4\n", "expected_stdout": "4 -> yellow\n" },
+        { "name": "Nine", "stdin": "9\n", "expected_stdout": "9 -> white\n" },
+        { "name": "Out of range", "stdin": "12\n", "expected_stdout": "12 -> unknown\n" },
+        { "name": "Negative", "stdin": "-3\n", "expected_stdout": "-3 -> unknown\n" }
+      ],
+      "solution": "#include <stdio.h>\n\nint main(void)\n{\n    int digit;\n    if (scanf(\"%d\", &digit) != 1) {\n        return 1;\n    }\n\n    const char *colour;\n\n    switch (digit) {\n        case 0: colour = \"black\";  break;\n        case 1: colour = \"brown\";  break;\n        case 2: colour = \"red\";    break;\n        case 3: colour = \"orange\"; break;\n        case 4: colour = \"yellow\"; break;\n        case 5: colour = \"green\";  break;\n        case 6: colour = \"blue\";   break;\n        case 7: colour = \"violet\"; break;\n        case 8: colour = \"grey\";   break;\n        case 9: colour = \"white\";  break;\n        default: colour = \"unknown\"; break;\n    }\n\n    printf(\"%d -> %s\\n\", digit, colour);\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "10", "code": "const char *colour;", "text": "One pointer that each branch aims at a different literal. Setting a variable and printing once at the end is tidier than ten printf calls." },
+        { "line": "12", "code": "switch (digit) {", "text": "switch needs an integer expression. You cannot switch on a double or on a string in C." },
+        { "line": "13", "code": "case 0: colour = \"black\"; break;", "text": "case labels must be compile-time constants. break jumps out of the whole switch; leave it out and execution runs straight into case 1 and overwrites the answer." },
+        { "line": "14-22", "code": "case 1 ... case 9", "text": "The same pattern repeated. Laying them out one per line makes it easy to check none is missing a break." },
+        { "line": "23", "code": "default: colour = \"unknown\"; break;", "text": "default catches everything no case matched, including negatives and anything above 9. Without it colour would never be assigned and printing it would be undefined behaviour." },
+        { "line": "26", "code": "printf(\"%d -> %s\\n\", digit, colour);", "text": "One printf at the end, whichever branch ran." }
+      ],
+      "takeaway": "switch is a jump table on an integer. The two exam traps are a missing break and a missing default."
+    },
+
+    {
+      "id": "c05",
+      "title": "ADC full-scale table",
+      "difficulty": "Easy",
+      "topic": "Loops",
+      "statement": "An n-bit ADC has 2 to the power n counts, and its highest count is one less than that.\n\nPrint a table for 1 to 12 bits. Each line shows the number of bits, the number of counts, and the highest count.\n\nCalculate the counts with a loop or with the shift 1 << bits. Do not use pow().",
+      "notes": "Line up the columns with field widths, for example %2d and %6d.",
+      "starter": "#include <stdio.h>\n\nint main(void)\n{\n    /* your code here */\n    return 0;\n}\n",
+      "samples": [
+        {
+          "input": "(no input)",
+          "output": "bits  counts    max\n 1       2      1\n 2       4      3\n...\n12    4096   4095"
+        }
+      ],
+      "tests": [
+        {
+          "name": "Full table",
+          "stdin": "",
+          "expected_stdout": "bits  counts    max\n 1       2      1\n 2       4      3\n 3       8      7\n 4      16     15\n 5      32     31\n 6      64     63\n 7     128    127\n 8     256    255\n 9     512    511\n10    1024   1023\n11    2048   2047\n12    4096   4095\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n\nint main(void)\n{\n    printf(\"bits  counts    max\\n\");\n\n    for (int bits = 1; bits <= 12; bits++) {\n        int counts = 1 << bits;\n        printf(\"%2d  %6d %6d\\n\", bits, counts, counts - 1);\n    }\n\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "5", "code": "printf(\"bits  counts    max\\n\");", "text": "The header row, printed once before the loop starts." },
+        { "line": "7", "code": "for (int bits = 1; bits <= 12; bits++) {", "text": "Three parts: start at 1, keep going while bits is at most 12, add one each time round. Declaring bits inside the for is C99 and later; it keeps the variable from leaking out of the loop." },
+        { "line": "8", "code": "int counts = 1 << bits;", "text": "Shifting 1 left by n places multiplies it by 2 to the power n. 1 << 10 is 1024. This is exact and fast, unlike pow() which works in floating point and can give 1023.9999." },
+        { "line": "9", "code": "printf(\"%2d  %6d %6d\\n\", ...);", "text": "The number between % and d is a minimum field width, padded with spaces on the left. That is what lines the columns up. counts - 1 is worked out inside the call; there is no need for another variable." },
+        { "line": "12", "code": "return 0;", "text": "Normal end of the program." }
+      ],
+      "takeaway": "For powers of two reach for << rather than pow(). Integer shifts are exact; floating-point powers are not."
+    },
+
+    {
+      "id": "c06",
+      "title": "Current log summary",
+      "difficulty": "Medium",
+      "topic": "Loops",
+      "statement": "A test rig logs current readings in amps. The input gives the number of readings first, then that many values.\n\nPrint how many readings there were, their total, their average, and how many were strictly above 1.0 A.\n\nTotals and averages are printed to 2 decimal places.",
+      "notes": "You do not need an array for this. Accumulate as you read.",
+      "starter": "#include <stdio.h>\n\nint main(void)\n{\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) {\n        return 1;\n    }\n\n    /* your code here */\n\n    return 0;\n}\n",
+      "samples": [
+        {
+          "input": "4\n0.4 1.3 0.9 1.2",
+          "output": "readings = 4\nsum      = 3.80 A\naverage  = 0.95 A\nalarms   = 2"
+        }
+      ],
+      "tests": [
+        {
+          "name": "Four readings, two alarms",
+          "stdin": "4\n0.4 1.3 0.9 1.2\n",
+          "expected_stdout": "readings = 4\nsum      = 3.80 A\naverage  = 0.95 A\nalarms   = 2\n"
+        },
+        {
+          "name": "One reading, no alarm",
+          "stdin": "1\n0.25\n",
+          "expected_stdout": "readings = 1\nsum      = 0.25 A\naverage  = 0.25 A\nalarms   = 0\n"
+        },
+        {
+          "name": "Exactly 1.0 does not count as an alarm",
+          "stdin": "3\n1.0 1.0 2.0\n",
+          "expected_stdout": "readings = 3\nsum      = 4.00 A\naverage  = 1.33 A\nalarms   = 1\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n\nint main(void)\n{\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) {\n        return 1;\n    }\n\n    double sum = 0.0;\n    int alarms = 0;\n\n    for (int i = 0; i < n; i++) {\n        double amps;\n        if (scanf(\"%lf\", &amps) != 1) {\n            return 1;\n        }\n        sum += amps;\n        if (amps > 1.0) {\n            alarms++;\n        }\n    }\n\n    printf(\"readings = %d\\n\", n);\n    printf(\"sum      = %.2f A\\n\", sum);\n    printf(\"average  = %.2f A\\n\", sum / n);\n    printf(\"alarms   = %d\\n\", alarms);\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "6", "code": "if (scanf(\"%d\", &n) != 1 || n <= 0)", "text": "Two guards in one. || short-circuits, so if scanf failed the second test is never evaluated. A count of zero or less would make the average a division by zero." },
+        { "line": "10", "code": "double sum = 0.0;", "text": "An accumulator must start at a known value. Forgetting the = 0.0 leaves rubbish in it and every answer is wrong." },
+        { "line": "11", "code": "int alarms = 0;", "text": "A counter, also started at zero." },
+        { "line": "13", "code": "for (int i = 0; i < n; i++) {", "text": "Runs exactly n times, with i taking the values 0 to n-1. Writing i <= n here is the off-by-one error that reads one value too many." },
+        { "line": "14", "code": "double amps;", "text": "Declared inside the loop because it is only needed for this one reading. Each turn round the loop gets a fresh one." },
+        { "line": "15", "code": "if (scanf(\"%lf\", &amps) != 1)", "text": "scanf with %lf skips any whitespace, including newlines, so the values can be on one line or many." },
+        { "line": "18", "code": "sum += amps;", "text": "Shorthand for sum = sum + amps." },
+        { "line": "19", "code": "if (amps > 1.0) {", "text": "Strictly greater, so a reading of exactly 1.0 is not an alarm. Read the wording of this kind of question carefully; > and >= are different answers." },
+        { "line": "26", "code": "printf(\"average  = %.2f A\\n\", sum / n);", "text": "sum is a double and n is an int, so n is converted to double and this is floating-point division. If both had been ints you would get integer division and lose the fraction." }
+      ],
+      "takeaway": "Set every accumulator and counter to zero before the loop, and check the loop bound: i < n, not i <= n."
+    },
+
+    {
+      "id": "c07",
+      "title": "Smallest, largest and average reading",
+      "difficulty": "Medium",
+      "topic": "Arrays",
+      "statement": "Read a count n, then n cell voltages into an array. Print the smallest, the largest and the average, each to 2 decimal places.\n\nn is never more than 100.\n\nStart the smallest and largest from the first element of the array, not from 0 and not from a made-up large number.",
+      "notes": "Starting the minimum at 0 is a classic bug: no positive reading can ever beat it.",
+      "starter": "#include <stdio.h>\n\n#define MAX 100\n\nint main(void)\n{\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n <= 0 || n > MAX) {\n        return 1;\n    }\n\n    double v[MAX];\n\n    /* your code here */\n\n    return 0;\n}\n",
+      "samples": [
+        {
+          "input": "5\n3.61 3.58 3.70 3.65 3.62",
+          "output": "min     = 3.58 V\nmax     = 3.70 V\naverage = 3.63 V"
+        }
+      ],
+      "tests": [
+        {
+          "name": "Five cells",
+          "stdin": "5\n3.61 3.58 3.70 3.65 3.62\n",
+          "expected_stdout": "min     = 3.58 V\nmax     = 3.70 V\naverage = 3.63 V\n"
+        },
+        {
+          "name": "A single reading",
+          "stdin": "1\n2.50\n",
+          "expected_stdout": "min     = 2.50 V\nmax     = 2.50 V\naverage = 2.50 V\n"
+        },
+        {
+          "name": "Largest is first, smallest is last",
+          "stdin": "4\n9.00 5.00 2.00 1.00\n",
+          "expected_stdout": "min     = 1.00 V\nmax     = 9.00 V\naverage = 4.25 V\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n\n#define MAX 100\n\nint main(void)\n{\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n <= 0 || n > MAX) {\n        return 1;\n    }\n\n    double v[MAX];\n\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%lf\", &v[i]) != 1) {\n            return 1;\n        }\n    }\n\n    double lo = v[0];\n    double hi = v[0];\n    double sum = 0.0;\n\n    for (int i = 0; i < n; i++) {\n        if (v[i] < lo) {\n            lo = v[i];\n        }\n        if (v[i] > hi) {\n            hi = v[i];\n        }\n        sum += v[i];\n    }\n\n    printf(\"min     = %.2f V\\n\", lo);\n    printf(\"max     = %.2f V\\n\", hi);\n    printf(\"average = %.2f V\\n\", sum / n);\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "3", "code": "#define MAX 100", "text": "A named constant. The array size and the input check now both come from one place, so they cannot drift apart." },
+        { "line": "8", "code": "... || n <= 0 || n > MAX", "text": "The n > MAX test is what stops a large count from writing past the end of the array. C does not check array bounds for you." },
+        { "line": "12", "code": "double v[MAX];", "text": "Space for 100 doubles, valid indexes 0 to 99. The array is sized at compile time, so it has to be the maximum even when n is small." },
+        { "line": "14-18", "code": "for (...) scanf(\"%lf\", &v[i]);", "text": "&v[i] is the address of element i. scanf always needs an address to write into." },
+        { "line": "20-21", "code": "double lo = v[0]; double hi = v[0];", "text": "Both start from a real reading. That is why the n <= 0 check earlier matters: with no elements, v[0] would be meaningless." },
+        { "line": "24", "code": "for (int i = 0; i < n; i++) {", "text": "A second pass over the same data. You could do it all in the reading loop; two loops are just easier to read." },
+        { "line": "25-27", "code": "if (v[i] < lo) lo = v[i];", "text": "Keep the smaller one. Comparing element 0 with itself on the first turn is harmless." },
+        { "line": "28-30", "code": "if (v[i] > hi) hi = v[i];", "text": "Same for the largest. Two separate ifs, not else if: one value can be both the smallest and the largest when n is 1." },
+        { "line": "31", "code": "sum += v[i];", "text": "Running total for the average." },
+        { "line": "35", "code": "printf(\"average = %.2f V\\n\", sum / n);", "text": "sum is a double so the division is floating point." }
+      ],
+      "takeaway": "Seed a running minimum and maximum from the first element. Zero or a guessed big number both give wrong answers on real data."
+    },
+
+    {
+      "id": "c08",
+      "title": "Reverse a sample buffer",
+      "difficulty": "Medium",
+      "topic": "Arrays",
+      "statement": "Read a count n, then n integers into an array. Reverse the array in place, then print it on one line with single spaces between the values and a newline at the end.\n\nIn place means you may not build a second array. Swap elements from the two ends, working inwards.\n\nn is never more than 100.",
+      "notes": "The loop only has to run to the middle. Running it all the way to the end reverses the array and then reverses it back.",
+      "starter": "#include <stdio.h>\n\n#define MAX 100\n\nint main(void)\n{\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n <= 0 || n > MAX) {\n        return 1;\n    }\n\n    int a[MAX];\n\n    /* your code here */\n\n    return 0;\n}\n",
+      "samples": [
+        { "input": "6\n1 2 3 4 5 6", "output": "6 5 4 3 2 1" }
+      ],
+      "tests": [
+        { "name": "Even length", "stdin": "6\n1 2 3 4 5 6\n", "expected_stdout": "6 5 4 3 2 1\n" },
+        { "name": "Odd length keeps the middle in place", "stdin": "5\n10 20 30 40 50\n", "expected_stdout": "50 40 30 20 10\n" },
+        { "name": "Single element", "stdin": "1\n7\n", "expected_stdout": "7\n" },
+        { "name": "Negatives", "stdin": "4\n-1 -2 3 4\n", "expected_stdout": "4 3 -2 -1\n" }
+      ],
+      "solution": "#include <stdio.h>\n\n#define MAX 100\n\nint main(void)\n{\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n <= 0 || n > MAX) {\n        return 1;\n    }\n\n    int a[MAX];\n\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &a[i]) != 1) {\n            return 1;\n        }\n    }\n\n    for (int i = 0; i < n / 2; i++) {\n        int tmp = a[i];\n        a[i] = a[n - 1 - i];\n        a[n - 1 - i] = tmp;\n    }\n\n    for (int i = 0; i < n; i++) {\n        if (i > 0) {\n            printf(\" \");\n        }\n        printf(\"%d\", a[i]);\n    }\n    printf(\"\\n\");\n\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "14-18", "code": "for (...) scanf(\"%d\", &a[i]);", "text": "Fill the array. Each scanf writes into one element through its address." },
+        { "line": "20", "code": "for (int i = 0; i < n / 2; i++) {", "text": "n / 2 is integer division, so for n = 5 it is 2: elements 0 and 1 swap with 4 and 3, and element 2 in the middle stays where it is, which is correct." },
+        { "line": "21", "code": "int tmp = a[i];", "text": "A swap needs somewhere to park one value. a[i] = a[j]; a[j] = a[i]; would copy the same value into both." },
+        { "line": "22", "code": "a[i] = a[n - 1 - i];", "text": "The partner of element i counting from the other end. For i = 0 that is the last element, n - 1. The -1 is there because the last valid index is n - 1, not n." },
+        { "line": "23", "code": "a[n - 1 - i] = tmp;", "text": "The parked value goes to the far end, completing the swap." },
+        { "line": "26-31", "code": "print with a space before all but the first", "text": "Printing the separator before each element except the first gives \"6 5 4\" with no trailing space. Printing it after each element instead would leave a space at the end of the line." },
+        { "line": "32", "code": "printf(\"\\n\");", "text": "One newline to finish the line." }
+      ],
+      "takeaway": "Swap through a temporary, stop at n / 2, and pair index i with n - 1 - i."
+    },
+
+    {
+      "id": "c09",
+      "title": "Measure a line of text yourself",
+      "difficulty": "Easy",
+      "topic": "Strings",
+      "statement": "Read one line of text, then report its length and how many vowels it contains, counting both cases.\n\nWork out the length yourself by walking to the '\\0'. Do not call strlen for the length.\n\nThe trailing newline that fgets keeps is not part of the text and must not be counted.",
+      "notes": "fgets stores the newline you pressed. Strip it before you measure anything.",
+      "starter": "#include <stdio.h>\n\nint main(void)\n{\n    char text[200];\n    if (fgets(text, sizeof(text), stdin) == NULL) {\n        return 1;\n    }\n\n    /* your code here */\n\n    return 0;\n}\n",
+      "samples": [
+        {
+          "input": "embedded systems",
+          "output": "text    = embedded systems\nlength  = 16\nvowels  = 4"
+        }
+      ],
+      "tests": [
+        {
+          "name": "A short phrase",
+          "stdin": "embedded systems\n",
+          "expected_stdout": "text    = embedded systems\nlength  = 16\nvowels  = 4\n"
+        },
+        {
+          "name": "Mixed case",
+          "stdin": "ADC Input\n",
+          "expected_stdout": "text    = ADC Input\nlength  = 9\nvowels  = 3\n"
+        },
+        {
+          "name": "No vowels at all",
+          "stdin": "xyz\n",
+          "expected_stdout": "text    = xyz\nlength  = 3\nvowels  = 0\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n\nint main(void)\n{\n    char text[200];\n    if (fgets(text, sizeof(text), stdin) == NULL) {\n        return 1;\n    }\n\n    int length = 0;\n    while (text[length] != '\\0') {\n        if (text[length] == '\\n') {\n            text[length] = '\\0';\n            break;\n        }\n        length++;\n    }\n\n    int vowels = 0;\n    for (int i = 0; i < length; i++) {\n        char c = text[i];\n        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' ||\n            c == 'A' || c == 'E' || c == 'I' || c == 'O' || c == 'U') {\n            vowels++;\n        }\n    }\n\n    printf(\"text    = %s\\n\", text);\n    printf(\"length  = %d\\n\", length);\n    printf(\"vowels  = %d\\n\", vowels);\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "5", "code": "char text[200];", "text": "Room for 199 characters plus the '\\0'. A string always needs one byte more than the letters you want to store." },
+        { "line": "6", "code": "fgets(text, sizeof(text), stdin)", "text": "fgets reads at most size-1 characters and always terminates the result, so it cannot overrun the buffer. gets() cannot do that and was removed from the language; never use it." },
+        { "line": "6", "code": "== NULL", "text": "fgets returns NULL at end of file or on error. That is how you spot empty input instead of using a buffer that was never filled." },
+        { "line": "10-17", "code": "while (text[length] != '\\0') ...", "text": "Walk forward until the terminator. This loop is exactly what strlen does internally, which is why strlen takes longer on longer strings." },
+        { "line": "12-14", "code": "if (text[length] == '\\n') { text[length] = '\\0'; break; }", "text": "Overwriting the newline with '\\0' both shortens the string and leaves length holding the count so far. One line does two jobs." },
+        { "line": "19-26", "code": "count the vowels", "text": "A straight scan of the characters we decided to keep. Comparing against both cases avoids needing toupper." },
+        { "line": "21", "code": "char c = text[i];", "text": "Copying into c keeps the long condition on the next lines readable." },
+        { "line": "28", "code": "printf(\"text    = %s\\n\", text);", "text": "The newline is already gone, so one \\n here gives exactly one line break." }
+      ],
+      "takeaway": "A C string is characters followed by '\\0'. Length means counting up to that marker, and fgets leaves a '\\n' you nearly always want to remove."
+    },
+
+    {
+      "id": "c10",
+      "title": "Build a device tag with string.h",
+      "difficulty": "Medium",
+      "topic": "Strings and string.h",
+      "statement": "Read two words: a model and a revision letter. Build the tag MODEL-REV in a separate buffer using strcpy and strcat, print it, print its length with strlen, and say whether it equals \"TS100-A\" using strcmp.\n\nPrint yes or no for the comparison.",
+      "notes": "strcat appends to the end of the first string, so the first string must already be a valid, terminated string before you call it.",
+      "starter": "#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    char model[32];\n    char rev[32];\n    if (scanf(\"%31s %31s\", model, rev) != 2) {\n        return 1;\n    }\n\n    char tag[80];\n\n    /* your code here */\n\n    return 0;\n}\n",
+      "samples": [
+        {
+          "input": "TS100 A",
+          "output": "tag     = TS100-A\nlength  = 7\nmatches = yes"
+        }
+      ],
+      "tests": [
+        {
+          "name": "The tag we are looking for",
+          "stdin": "TS100 A\n",
+          "expected_stdout": "tag     = TS100-A\nlength  = 7\nmatches = yes\n"
+        },
+        {
+          "name": "A different sensor",
+          "stdin": "AD590 B\n",
+          "expected_stdout": "tag     = AD590-B\nlength  = 7\nmatches = no\n"
+        },
+        {
+          "name": "Longer model name",
+          "stdin": "LM35DZ C\n",
+          "expected_stdout": "tag     = LM35DZ-C\nlength  = 8\nmatches = no\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    char model[32];\n    char rev[32];\n    if (scanf(\"%31s %31s\", model, rev) != 2) {\n        return 1;\n    }\n\n    char tag[80];\n\n    strcpy(tag, model);\n    strcat(tag, \"-\");\n    strcat(tag, rev);\n\n    printf(\"tag     = %s\\n\", tag);\n    printf(\"length  = %zu\\n\", strlen(tag));\n    printf(\"matches = %s\\n\", strcmp(tag, \"TS100-A\") == 0 ? \"yes\" : \"no\");\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "2", "code": "#include <string.h>", "text": "Declares strcpy, strcat, strlen and strcmp. Leave it out and gcc warns about implicit declarations and may get the return types wrong." },
+        { "line": "8", "code": "scanf(\"%31s %31s\", model, rev)", "text": "The 31 is a maximum field width: at most 31 characters plus the '\\0' fits in a 32-byte buffer. A bare %s has no limit and is how buffer overruns happen. Note there is no & here, because an array name is already an address." },
+        { "line": "12", "code": "char tag[80];", "text": "Big enough for both words, the dash and the terminator. The library will not check this for you; sizing the destination is your job." },
+        { "line": "14", "code": "strcpy(tag, model);", "text": "Copies model into tag including its '\\0'. This is what makes tag a valid string, which the next call depends on." },
+        { "line": "15", "code": "strcat(tag, \"-\");", "text": "strcat finds the '\\0' at the end of tag, writes from there, and terminates again. It appends; it does not overwrite." },
+        { "line": "16", "code": "strcat(tag, rev);", "text": "The revision letter goes on the end the same way." },
+        { "line": "19", "code": "printf(\"length  = %zu\\n\", strlen(tag));", "text": "strlen returns size_t, so the matching conversion is %zu. It counts the characters before '\\0', so the terminator itself is not included: TS100-A is 7." },
+        { "line": "20", "code": "strcmp(tag, \"TS100-A\") == 0", "text": "strcmp returns 0 when the strings are equal, negative when the first sorts before the second and positive when after. Equality is == 0, which reads backwards the first few times. Writing tag == \"TS100-A\" instead would compare two addresses and is always false." },
+        { "line": "20", "code": "? \"yes\" : \"no\"", "text": "The conditional operator: condition ? value-if-true : value-if-false. It is an expression, so it can sit straight in the printf argument list." }
+      ],
+      "takeaway": "strcpy to start a string, strcat to extend it, strlen to measure it, strcmp == 0 to compare it. The destination buffer must be big enough; nothing checks it for you."
+    },
+
+    {
+      "id": "c11",
+      "title": "Resistor network functions",
+      "difficulty": "Medium",
+      "topic": "Functions",
+      "statement": "Write three functions and the main that uses them:\n\nseries(r1, r2)                 returns r1 + r2\nparallel(r1, r2)               returns the parallel combination r1*r2 / (r1+r2)\ndivider(vin, r_top, r_bottom)  returns vin * r_bottom / (r_top + r_bottom)\n\nAll of them take and return double. With R1 = 1000, R2 = 2200, R3 = 4700 and a 12 V supply, print the four lines in the sample.",
+      "notes": "This is Lab 6 Task 1. Until the three functions exist the build fails with 'undefined reference' from the linker, not an error from the compiler.",
+      "starter": "#include <stdio.h>\n\ndouble series(double r1, double r2);\ndouble parallel(double r1, double r2);\ndouble divider(double vin, double r_top, double r_bottom);\n\nint main(void)\n{\n    const double R1 = 1000.0, R2 = 2200.0, R3 = 4700.0;\n\n    printf(\"series      = %.1f ohm\\n\", series(R1, R2));\n    printf(\"parallel    = %.1f ohm\\n\", parallel(R1, R2));\n    printf(\"(R1+R2)||R3 = %.1f ohm\\n\", parallel(series(R1, R2), R3));\n    printf(\"divider     = %.3f V\\n\", divider(12.0, 10000.0, 4700.0));\n    return 0;\n}\n\n/* write series(), parallel() and divider() here */\n",
+      "samples": [
+        {
+          "input": "(no input)",
+          "output": "series      = 3200.0 ohm\nparallel    = 687.5 ohm\n(R1+R2)||R3 = 1903.8 ohm\ndivider     = 3.837 V"
+        }
+      ],
+      "tests": [
+        {
+          "name": "The four network figures",
+          "stdin": "",
+          "expected_stdout": "series      = 3200.0 ohm\nparallel    = 687.5 ohm\n(R1+R2)||R3 = 1903.8 ohm\ndivider     = 3.837 V\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n\ndouble series(double r1, double r2);\ndouble parallel(double r1, double r2);\ndouble divider(double vin, double r_top, double r_bottom);\n\nint main(void)\n{\n    const double R1 = 1000.0, R2 = 2200.0, R3 = 4700.0;\n\n    printf(\"series      = %.1f ohm\\n\", series(R1, R2));\n    printf(\"parallel    = %.1f ohm\\n\", parallel(R1, R2));\n    printf(\"(R1+R2)||R3 = %.1f ohm\\n\", parallel(series(R1, R2), R3));\n    printf(\"divider     = %.3f V\\n\", divider(12.0, 10000.0, 4700.0));\n    return 0;\n}\n\ndouble series(double r1, double r2)\n{\n    return r1 + r2;\n}\n\ndouble parallel(double r1, double r2)\n{\n    return (r1 * r2) / (r1 + r2);\n}\n\ndouble divider(double vin, double r_top, double r_bottom)\n{\n    return vin * r_bottom / (r_top + r_bottom);\n}\n",
+      "explanation": [
+        { "line": "3-5", "code": "double series(double r1, double r2);", "text": "Prototypes. They tell the compiler the name, the return type and the argument types before main uses them. The definitions can then come later in the file." },
+        { "line": "9", "code": "const double R1 = 1000.0, ...", "text": "const says these will not change. The compiler then refuses any accidental assignment to them." },
+        { "line": "13", "code": "parallel(series(R1, R2), R3)", "text": "The result of one call used as an argument to another. series runs first, and its returned double is handed straight to parallel." },
+        { "line": "19", "code": "double series(double r1, double r2)", "text": "The definition. The parameters are copies: changing r1 inside here would not touch R1 in main. That is call by value." },
+        { "line": "21", "code": "return r1 + r2;", "text": "return hands a value back and ends the function immediately." },
+        { "line": "26", "code": "return (r1 * r2) / (r1 + r2);", "text": "The brackets round r1 + r2 are essential. Without them, * and / bind tighter than +, so you would compute (r1*r2)/r1 + r2, which is r2 + r2." },
+        { "line": "31", "code": "return vin * r_bottom / (r_top + r_bottom);", "text": "* and / have equal precedence and group left to right, so this is (vin * r_bottom) / (r_top + r_bottom), which is what the divider formula says." }
+      ],
+      "takeaway": "A prototype before main, the definition anywhere, and brackets round any sum that sits under a division."
+    },
+
+    {
+      "id": "c12",
+      "title": "Factorial and Fibonacci by recursion",
+      "difficulty": "Medium",
+      "topic": "Recursion",
+      "statement": "Read one integer n between 0 and 20, then print n factorial and the nth Fibonacci number. Both must be computed with recursive functions.\n\nFibonacci starts fib(0) = 0, fib(1) = 1.\n\nFactorials get large quickly, so use long long for it and print with %lld.",
+      "notes": "Every recursive function needs a base case that returns without calling itself, or it runs until the stack is exhausted.",
+      "starter": "#include <stdio.h>\n\nlong long factorial(int n);\nlong long fib(int n);\n\nint main(void)\n{\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n < 0 || n > 20) {\n        return 1;\n    }\n\n    printf(\"n          = %d\\n\", n);\n    printf(\"factorial  = %lld\\n\", factorial(n));\n    printf(\"fibonacci  = %lld\\n\", fib(n));\n    return 0;\n}\n\n/* write factorial() and fib() here */\n",
+      "samples": [
+        {
+          "input": "10",
+          "output": "n          = 10\nfactorial  = 3628800\nfibonacci  = 55"
+        }
+      ],
+      "tests": [
+        { "name": "Ten", "stdin": "10\n", "expected_stdout": "n          = 10\nfactorial  = 3628800\nfibonacci  = 55\n" },
+        { "name": "Zero, the base case", "stdin": "0\n", "expected_stdout": "n          = 0\nfactorial  = 1\nfibonacci  = 0\n" },
+        { "name": "One", "stdin": "1\n", "expected_stdout": "n          = 1\nfactorial  = 1\nfibonacci  = 1\n" },
+        { "name": "Twenty", "stdin": "20\n", "expected_stdout": "n          = 20\nfactorial  = 2432902008176640000\nfibonacci  = 6765\n" }
+      ],
+      "solution": "#include <stdio.h>\n\nlong long factorial(int n);\nlong long fib(int n);\n\nint main(void)\n{\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n < 0 || n > 20) {\n        return 1;\n    }\n\n    printf(\"n          = %d\\n\", n);\n    printf(\"factorial  = %lld\\n\", factorial(n));\n    printf(\"fibonacci  = %lld\\n\", fib(n));\n    return 0;\n}\n\nlong long factorial(int n)\n{\n    if (n <= 1) {\n        return 1;\n    }\n    return (long long)n * factorial(n - 1);\n}\n\nlong long fib(int n)\n{\n    if (n < 2) {\n        return n;\n    }\n    return fib(n - 1) + fib(n - 2);\n}\n",
+      "explanation": [
+        { "line": "9", "code": "n < 0 || n > 20", "text": "21 factorial does not fit in a 64-bit long long, so the range is capped. Checking the input is cheaper than explaining a silently wrong answer." },
+        { "line": "19", "code": "long long factorial(int n)", "text": "long long is at least 64 bits. 20! is about 2.4 times 10 to the 18, which fits; an ordinary int would overflow at 13!." },
+        { "line": "21", "code": "if (n <= 1) {", "text": "The base case. It covers both 1 and 0, and 0! is defined as 1, so one test handles both." },
+        { "line": "22", "code": "return 1;", "text": "Returns without recursing. This is what eventually stops the chain of calls." },
+        { "line": "24", "code": "return (long long)n * factorial(n - 1);", "text": "The recursive step, with the argument getting smaller every time so the base case is always reached. The cast makes the multiplication happen in long long; without it n * (something) could be worked out as int first on some compilers." },
+        { "line": "29", "code": "if (n < 2) { return n; }", "text": "Two base cases in one line: fib(0) is 0 and fib(1) is 1, and in both cases the answer is n itself." },
+        { "line": "32", "code": "return fib(n - 1) + fib(n - 2);", "text": "The definition of the sequence written directly. Note that this calls itself twice, so the number of calls roughly doubles with each extra n. It is clear but slow; a loop would compute fib(50) instantly where this takes minutes." }
+      ],
+      "takeaway": "Base case first, then a recursive step that moves towards it. Recursion that calls itself twice is elegant but can be very slow."
+    },
+
+    {
+      "id": "c13",
+      "title": "Binary, digit sum and set bits",
+      "difficulty": "Hard",
+      "topic": "Recursion",
+      "statement": "Read one non-negative integer and print:\n\n- its value in binary, with no leading zeros (0 prints as 0)\n- the sum of its decimal digits\n- how many bits are set to 1\n\nAll three must be done with recursive functions. Printing the binary digits in the right order is the interesting part: the last bit you work out is the first one that must appear.",
+      "notes": "For the binary print, recurse first and print afterwards. That makes the deepest call print first.",
+      "starter": "#include <stdio.h>\n\nvoid print_binary(unsigned n);\nint digit_sum(unsigned n);\nint set_bits(unsigned n);\n\nint main(void)\n{\n    unsigned n;\n    if (scanf(\"%u\", &n) != 1) {\n        return 1;\n    }\n\n    printf(\"n         = %u\\n\", n);\n    printf(\"binary    = \");\n    print_binary(n);\n    printf(\"\\n\");\n    printf(\"digit sum = %d\\n\", digit_sum(n));\n    printf(\"set bits  = %d\\n\", set_bits(n));\n    return 0;\n}\n\n/* write the three functions here */\n",
+      "samples": [
+        {
+          "input": "150",
+          "output": "n         = 150\nbinary    = 10010110\ndigit sum = 6\nset bits  = 4"
+        }
+      ],
+      "tests": [
+        { "name": "150", "stdin": "150\n", "expected_stdout": "n         = 150\nbinary    = 10010110\ndigit sum = 6\nset bits  = 4\n" },
+        { "name": "Zero", "stdin": "0\n", "expected_stdout": "n         = 0\nbinary    = 0\ndigit sum = 0\nset bits  = 0\n" },
+        { "name": "A power of two", "stdin": "64\n", "expected_stdout": "n         = 64\nbinary    = 1000000\ndigit sum = 10\nset bits  = 1\n" },
+        { "name": "All ones in a byte", "stdin": "255\n", "expected_stdout": "n         = 255\nbinary    = 11111111\ndigit sum = 12\nset bits  = 8\n" }
+      ],
+      "solution": "#include <stdio.h>\n\nvoid print_binary(unsigned n);\nint digit_sum(unsigned n);\nint set_bits(unsigned n);\n\nint main(void)\n{\n    unsigned n;\n    if (scanf(\"%u\", &n) != 1) {\n        return 1;\n    }\n\n    printf(\"n         = %u\\n\", n);\n    printf(\"binary    = \");\n    print_binary(n);\n    printf(\"\\n\");\n    printf(\"digit sum = %d\\n\", digit_sum(n));\n    printf(\"set bits  = %d\\n\", set_bits(n));\n    return 0;\n}\n\nvoid print_binary(unsigned n)\n{\n    if (n < 2) {\n        printf(\"%u\", n);\n        return;\n    }\n    print_binary(n / 2);\n    printf(\"%u\", n % 2);\n}\n\nint digit_sum(unsigned n)\n{\n    if (n == 0) {\n        return 0;\n    }\n    return (int)(n % 10) + digit_sum(n / 10);\n}\n\nint set_bits(unsigned n)\n{\n    if (n == 0) {\n        return 0;\n    }\n    return (int)(n & 1u) + set_bits(n >> 1);\n}\n",
+      "explanation": [
+        { "line": "9", "code": "unsigned n;", "text": "unsigned because negative numbers have no simple binary print and shifting a negative value right is implementation-defined." },
+        { "line": "10", "code": "scanf(\"%u\", &n)", "text": "%u is the conversion for unsigned int, matching the variable." },
+        { "line": "15-17", "code": "printf(\"binary    = \"); print_binary(n); printf(\"\\n\");", "text": "The label, then the digits, then the line break. print_binary deliberately prints no newline of its own so the caller decides the layout." },
+        { "line": "23", "code": "void print_binary(unsigned n)", "text": "void because it prints rather than returning a value." },
+        { "line": "25-28", "code": "if (n < 2) { printf(\"%u\", n); return; }", "text": "The base case prints the single remaining digit, 0 or 1. Testing n < 2 rather than n == 0 is what stops a leading zero appearing in front of every number." },
+        { "line": "29", "code": "print_binary(n / 2);", "text": "Recurse BEFORE printing. n / 2 drops the lowest bit, so the deepest call holds the highest bit, and because it prints first the bits come out most significant first." },
+        { "line": "30", "code": "printf(\"%u\", n % 2);", "text": "n % 2 is this level's bit. It is printed on the way back out of the recursion, after everything to its left has already been printed." },
+        { "line": "35-37", "code": "if (n == 0) return 0;", "text": "digit_sum's base case. Zero has nothing left to add, and this is also why an input of 0 gives a digit sum of 0." },
+        { "line": "38", "code": "return (int)(n % 10) + digit_sum(n / 10);", "text": "n % 10 peels off the last decimal digit and n / 10 removes it. Each call handles one digit." },
+        { "line": "45", "code": "return (int)(n & 1u) + set_bits(n >> 1);", "text": "n & 1u tests the lowest bit: the result is 1 if it is set, 0 if not. n >> 1 shifts everything down one place, which is the binary version of dividing by 10 in the line above." }
+      ],
+      "takeaway": "Where you put the print decides the order. Recurse-then-print gives most significant first; print-then-recurse would give the digits backwards."
+    },
+
+    {
+      "id": "c14",
+      "title": "Fix the pointer bugs",
+      "difficulty": "Medium",
+      "topic": "Pointers",
+      "statement": "Three small functions each have one bug. Find and fix them so the program prints the sample output.\n\nc_to_f(c, f)      should put the Fahrenheit value in *f, using F = C * 9/5 + 32\norder(a, b)       should leave the smaller value in *a and the larger in *b\ncount_alarm(c)    should add 1 to the caller's counter\n\nBuild with warnings on and read what gcc tells you first.",
+      "notes": "This is Lab 7 Task 2. Two of the three bugs are about the difference between changing a pointer and changing what it points at.",
+      "starter": "#include <stdio.h>\n\nvoid c_to_f(double c, double *f)\n{\n    *f = c * (9 / 5) + 32;\n}\n\nvoid order(double *a, double *b)\n{\n    if (a > b) {\n        double t = *a;\n        *a = *b;\n        *b = t;\n    }\n}\n\nvoid count_alarm(int *count)\n{\n    *count++;\n}\n\nint main(void)\n{\n    double f;\n    c_to_f(100.0, &f);\n    printf(\"100 C = %.1f F\\n\", f);\n\n    double lo = 4.0, hi = 1.5;\n    order(&lo, &hi);\n    printf(\"in order: %.1f %.1f\\n\", lo, hi);\n\n    int alarms = 0;\n    double amps[4] = {0.4, 1.3, 0.9, 1.1};\n    for (int i = 0; i < 4; i++) {\n        if (amps[i] > 1.0) {\n            count_alarm(&alarms);\n        }\n    }\n    printf(\"alarms = %d\\n\", alarms);\n    return 0;\n}\n",
+      "samples": [
+        {
+          "input": "(no input)",
+          "output": "100 C = 212.0 F\nin order: 1.5 4.0\nalarms = 2"
+        }
+      ],
+      "tests": [
+        {
+          "name": "All three functions fixed",
+          "stdin": "",
+          "expected_stdout": "100 C = 212.0 F\nin order: 1.5 4.0\nalarms = 2\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n\nvoid c_to_f(double c, double *f)\n{\n    *f = c * (9.0 / 5.0) + 32;\n}\n\nvoid order(double *a, double *b)\n{\n    if (*a > *b) {\n        double t = *a;\n        *a = *b;\n        *b = t;\n    }\n}\n\nvoid count_alarm(int *count)\n{\n    (*count)++;\n}\n\nint main(void)\n{\n    double f;\n    c_to_f(100.0, &f);\n    printf(\"100 C = %.1f F\\n\", f);\n\n    double lo = 4.0, hi = 1.5;\n    order(&lo, &hi);\n    printf(\"in order: %.1f %.1f\\n\", lo, hi);\n\n    int alarms = 0;\n    double amps[4] = {0.4, 1.3, 0.9, 1.1};\n    for (int i = 0; i < 4; i++) {\n        if (amps[i] > 1.0) {\n            count_alarm(&alarms);\n        }\n    }\n    printf(\"alarms = %d\\n\", alarms);\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "5", "code": "*f = c * (9.0 / 5.0) + 32;", "text": "BUG 1 fixed. 9 / 5 is integer division and gives 1, so the broken version computed C + 32 and printed 132.0. Writing 9.0 / 5.0 forces floating-point division and gives 1.8. Any one of 9.0/5, 9/5.0 or (double)9/5 would also work." },
+        { "line": "10", "code": "if (*a > *b) {", "text": "BUG 2 fixed. a > b compares the two ADDRESSES, which tells you where the variables sit in memory, not what they hold. *a and *b are the values. The original compiled without complaint because comparing two pointers of the same type is legal C." },
+        { "line": "11-13", "code": "double t = *a; *a = *b; *b = t;", "text": "The swap itself was already correct: park one value, move the other, put the parked one back." },
+        { "line": "19", "code": "(*count)++;", "text": "BUG 3 fixed. ++ binds tighter than *, so *count++ means *(count++): it increments the POINTER and throws away the value it read. The brackets force 'fetch what count points at, then add one to that'." },
+        { "line": "24-25", "code": "double f; c_to_f(100.0, &f);", "text": "f is declared here and its address is passed in, which is how a function gives back a value through a parameter instead of through return." },
+        { "line": "29", "code": "order(&lo, &hi);", "text": "Both addresses go in, so order can write to the caller's variables. Passing lo and hi by value would let it swap only its own copies." },
+        { "line": "35", "code": "count_alarm(&alarms);", "text": "Same pattern a third time: &alarms lets the function reach back into main's counter." }
+      ],
+      "takeaway": "*p is the thing; p is where the thing lives. And watch precedence: *p++ is not (*p)++."
+    },
+
+    {
+      "id": "c15",
+      "title": "GPIO driver for any port",
+      "difficulty": "Medium",
+      "topic": "Pointers",
+      "statement": "Write four functions that operate on a simulated 8-bit port register. Each is given a POINTER to the register it should work on, so the same code can drive more than one port.\n\ngpio_set(port, pin)     turn that one bit on\ngpio_clear(port, pin)   turn that one bit off\ngpio_toggle(port, pin)  flip that one bit\ngpio_read(port, pin)    return 0 or 1 for that bit\n\nEvery function must leave the other seven bits exactly as they were.",
+      "notes": "This is Lab 7 Task 3. 1u << pin builds a mask with just that bit set; ~ flips every bit of the mask.",
+      "starter": "#include <stdio.h>\n#include <stdint.h>\n\n#define LED_GREEN 0\n#define RELAY     3\n#define FAN       7\n\nvoid gpio_set(uint8_t *port, int pin);\nvoid gpio_clear(uint8_t *port, int pin);\nvoid gpio_toggle(uint8_t *port, int pin);\nint  gpio_read(uint8_t *port, int pin);\n\nint main(void)\n{\n    uint8_t porta = 0x00;\n    uint8_t portb = 0xF0;\n\n    gpio_set(&porta, LED_GREEN);\n    gpio_set(&porta, RELAY);\n    printf(\"porta = 0x%02X\\n\", (unsigned)porta);\n\n    gpio_clear(&portb, FAN);\n    gpio_toggle(&portb, 0);\n    printf(\"portb = 0x%02X\\n\", (unsigned)portb);\n\n    gpio_toggle(&porta, LED_GREEN);\n    printf(\"porta = 0x%02X\\n\", (unsigned)porta);\n\n    printf(\"relay = %d, fan = %d\\n\",\n           gpio_read(&porta, RELAY), gpio_read(&portb, FAN));\n    return 0;\n}\n\n/* write the four functions here */\n",
+      "samples": [
+        {
+          "input": "(no input)",
+          "output": "porta = 0x09\nportb = 0x71\nporta = 0x08\nrelay = 1, fan = 0"
+        }
+      ],
+      "tests": [
+        {
+          "name": "Driving two ports",
+          "stdin": "",
+          "expected_stdout": "porta = 0x09\nportb = 0x71\nporta = 0x08\nrelay = 1, fan = 0\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n#include <stdint.h>\n\n#define LED_GREEN 0\n#define RELAY     3\n#define FAN       7\n\nvoid gpio_set(uint8_t *port, int pin);\nvoid gpio_clear(uint8_t *port, int pin);\nvoid gpio_toggle(uint8_t *port, int pin);\nint  gpio_read(uint8_t *port, int pin);\n\nint main(void)\n{\n    uint8_t porta = 0x00;\n    uint8_t portb = 0xF0;\n\n    gpio_set(&porta, LED_GREEN);\n    gpio_set(&porta, RELAY);\n    printf(\"porta = 0x%02X\\n\", (unsigned)porta);\n\n    gpio_clear(&portb, FAN);\n    gpio_toggle(&portb, 0);\n    printf(\"portb = 0x%02X\\n\", (unsigned)portb);\n\n    gpio_toggle(&porta, LED_GREEN);\n    printf(\"porta = 0x%02X\\n\", (unsigned)porta);\n\n    printf(\"relay = %d, fan = %d\\n\",\n           gpio_read(&porta, RELAY), gpio_read(&portb, FAN));\n    return 0;\n}\n\nvoid gpio_set(uint8_t *port, int pin)\n{\n    *port = (uint8_t)(*port | (1u << pin));\n}\n\nvoid gpio_clear(uint8_t *port, int pin)\n{\n    *port = (uint8_t)(*port & ~(1u << pin));\n}\n\nvoid gpio_toggle(uint8_t *port, int pin)\n{\n    *port = (uint8_t)(*port ^ (1u << pin));\n}\n\nint gpio_read(uint8_t *port, int pin)\n{\n    return (int)((*port >> pin) & 1u);\n}\n",
+      "explanation": [
+        { "line": "2", "code": "#include <stdint.h>", "text": "Gives the exact-width types. uint8_t is exactly 8 bits unsigned, which is what a hardware register looks like. Plain char might be signed, and its width is not guaranteed." },
+        { "line": "15-16", "code": "uint8_t porta = 0x00; uint8_t portb = 0xF0;", "text": "0xF0 is 1111 0000, so pins 4 to 7 start on. Hex is the natural way to write a register value because each hex digit is exactly four bits." },
+        { "line": "20", "code": "printf(\"porta = 0x%02X\\n\", (unsigned)porta);", "text": "%02X prints uppercase hex, at least 2 digits, zero padded. The cast to unsigned is there because the ... part of printf promotes small types anyway, and saying so keeps -Wall quiet." },
+        { "line": "34", "code": "void gpio_set(uint8_t *port, int pin)", "text": "The pointer is the whole point: the function can change the caller's register, and the same function works for porta and portb." },
+        { "line": "36", "code": "*port = (uint8_t)(*port | (1u << pin));", "text": "1u << pin is a mask with one bit set, e.g. pin 3 gives 0000 1000. OR with it forces that bit to 1 and leaves every other bit alone, because x | 0 is x." },
+        { "line": "41", "code": "*port = (uint8_t)(*port & ~(1u << pin));", "text": "~ flips the mask, so pin 3 becomes 1111 0111. AND with that forces the chosen bit to 0 and leaves the rest, because x & 1 is x. This is the read-modify-write pattern every driver uses." },
+        { "line": "46", "code": "*port = (uint8_t)(*port ^ (1u << pin));", "text": "Exclusive-OR flips exactly the bits that are 1 in the mask. x ^ 1 is the opposite of x, x ^ 0 is x." },
+        { "line": "51", "code": "return (int)((*port >> pin) & 1u);", "text": "Shift the bit you want down to position 0, then mask off everything else. Without the & 1u you would get the whole upper part of the register, not a 0 or 1." },
+        { "line": "36", "code": "(uint8_t) cast", "text": "The operands are promoted to int before the | or ~ happens, so the result is an int. Casting back to uint8_t says 'yes, I meant to narrow this' and avoids a -Wconversion style warning." }
+      ],
+      "takeaway": "Set with | mask, clear with & ~mask, flip with ^ mask, test with (x >> pin) & 1. Those four are worth memorising."
+    },
+
+    {
+      "id": "c16",
+      "title": "Sensor table with structs",
+      "difficulty": "Medium",
+      "topic": "Structs",
+      "statement": "Define a struct holding a sensor's name (a short string), its reading in degrees C, and whether it is enabled (an int used as 0 or 1).\n\nBuild an array of the three sensors below, print them as a table, and then print the name and reading of the hottest ENABLED sensor.\n\n  TS100  23.4  enabled\n  AD590  31.7  disabled\n  LM35   19.8  enabled\n\nThe table uses %-8s for the name and %6.1f for the reading.",
+      "notes": "Only enabled sensors count when looking for the hottest. AD590 is the hottest overall but it is switched off.",
+      "starter": "#include <stdio.h>\n\nstruct sensor {\n    /* your fields here */\n    int placeholder;\n};\n\nint main(void)\n{\n    /* your code here */\n    return 0;\n}\n",
+      "samples": [
+        {
+          "input": "(no input)",
+          "output": "name       temp  on\nTS100      23.4   1\nAD590      31.7   0\nLM35       19.8   1\nhottest enabled = TS100 at 23.4 C"
+        }
+      ],
+      "tests": [
+        {
+          "name": "Table and hottest enabled sensor",
+          "stdin": "",
+          "expected_stdout": "name       temp  on\nTS100      23.4   1\nAD590      31.7   0\nLM35       19.8   1\nhottest enabled = TS100 at 23.4 C\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n\nstruct sensor {\n    char   name[16];\n    double temp;\n    int    enabled;\n};\n\nint main(void)\n{\n    struct sensor list[3] = {\n        { \"TS100\", 23.4, 1 },\n        { \"AD590\", 31.7, 0 },\n        { \"LM35\",  19.8, 1 }\n    };\n    int count = 3;\n\n    printf(\"%-8s %6s  on\\n\", \"name\", \"temp\");\n    for (int i = 0; i < count; i++) {\n        printf(\"%-8s %6.1f %3d\\n\", list[i].name, list[i].temp, list[i].enabled);\n    }\n\n    int best = -1;\n    for (int i = 0; i < count; i++) {\n        if (!list[i].enabled) {\n            continue;\n        }\n        if (best < 0 || list[i].temp > list[best].temp) {\n            best = i;\n        }\n    }\n\n    if (best >= 0) {\n        printf(\"hottest enabled = %s at %.1f C\\n\", list[best].name, list[best].temp);\n    } else {\n        printf(\"hottest enabled = none\\n\");\n    }\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "3-7", "code": "struct sensor { ... };", "text": "Declares a new type that groups three different kinds of value under one name. The semicolon after the closing brace is required and is a common thing to forget." },
+        { "line": "4", "code": "char name[16];", "text": "The name is stored INSIDE the struct as a fixed array, not as a pointer. That means each struct carries its own copy of the text and assigning one struct to another copies the name too." },
+        { "line": "11-15", "code": "struct sensor list[3] = { { ... }, ... };", "text": "An array of structs, initialised with one braced group per element. The values fill the fields in the order they were declared." },
+        { "line": "18", "code": "printf(\"%-8s %6s  on\\n\", \"name\", \"temp\");", "text": "The minus in %-8s means pad on the RIGHT, so text is left aligned in an 8-wide column. %6s with no minus pads on the left. Getting the header to line up with the rows means using the same widths." },
+        { "line": "20", "code": "list[i].temp", "text": "The dot operator reaches a field of a struct you have directly. You would use -> instead if you only had a pointer to the struct." },
+        { "line": "23", "code": "int best = -1;", "text": "-1 means 'nothing found yet'. Using an index rather than copying the struct keeps the comparison cheap and lets you get at every field afterwards." },
+        { "line": "25-27", "code": "if (!list[i].enabled) { continue; }", "text": "continue skips the rest of this turn of the loop and goes to the next i. It is the clean way to say 'this one does not qualify'." },
+        { "line": "28", "code": "if (best < 0 || list[i].temp > list[best].temp)", "text": "|| short-circuits, so when best is still -1 the second test is never evaluated and list[-1] is never touched. Order matters here: swapping the two tests would read outside the array." },
+        { "line": "33-37", "code": "if (best >= 0) ... else ...", "text": "Handles the case where every sensor is disabled. Printing list[-1] instead would be undefined behaviour." }
+      ],
+      "takeaway": "A struct groups related values into one type. Use . on a struct, -> on a pointer to one, and remember the semicolon after the closing brace."
+    },
+
+    {
+      "id": "c17",
+      "title": "Log readings to a file and read them back",
+      "difficulty": "Hard",
+      "topic": "File I/O",
+      "statement": "Write the five readings 3.61, 3.58, 3.70, 3.65, 3.62 to a text file called readings.txt, one per line with 2 decimal places. Close the file, open it again for reading, read every value back, and print them on one line followed by their total.\n\nCheck that each fopen succeeded before using the file.",
+      "notes": "\"w\" truncates an existing file to nothing before writing. \"r\" fails and returns NULL if the file is not there.",
+      "starter": "#include <stdio.h>\n\nint main(void)\n{\n    double data[5] = {3.61, 3.58, 3.70, 3.65, 3.62};\n\n    /* your code here */\n\n    return 0;\n}\n",
+      "samples": [
+        {
+          "input": "(no input)",
+          "output": "wrote 5 readings to readings.txt\nread back: 3.61 3.58 3.70 3.65 3.62\nsum = 18.16"
+        }
+      ],
+      "tests": [
+        {
+          "name": "Round trip through the file",
+          "stdin": "",
+          "expected_stdout": "wrote 5 readings to readings.txt\nread back: 3.61 3.58 3.70 3.65 3.62\nsum = 18.16\n"
+        }
+      ],
+      "solution": "#include <stdio.h>\n\nint main(void)\n{\n    double data[5] = {3.61, 3.58, 3.70, 3.65, 3.62};\n    int n = 5;\n\n    FILE *out = fopen(\"readings.txt\", \"w\");\n    if (out == NULL) {\n        printf(\"could not open readings.txt for writing\\n\");\n        return 1;\n    }\n    for (int i = 0; i < n; i++) {\n        fprintf(out, \"%.2f\\n\", data[i]);\n    }\n    fclose(out);\n    printf(\"wrote %d readings to readings.txt\\n\", n);\n\n    FILE *in = fopen(\"readings.txt\", \"r\");\n    if (in == NULL) {\n        printf(\"could not open readings.txt for reading\\n\");\n        return 1;\n    }\n\n    double value;\n    double sum = 0.0;\n    int count = 0;\n\n    printf(\"read back:\");\n    while (fscanf(in, \"%lf\", &value) == 1) {\n        printf(\" %.2f\", value);\n        sum += value;\n        count++;\n    }\n    printf(\"\\n\");\n    fclose(in);\n\n    printf(\"sum = %.2f\\n\", sum);\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "8", "code": "FILE *out = fopen(\"readings.txt\", \"w\");", "text": "fopen returns a FILE pointer, which is a handle you pass to every other file call. \"w\" creates the file, or empties it if it already exists. Use \"a\" instead when you want to add to the end." },
+        { "line": "9-12", "code": "if (out == NULL) { ... return 1; }", "text": "fopen returns NULL when it fails, for instance on a read-only folder. Using a NULL FILE pointer crashes the program, so this check is not optional." },
+        { "line": "14", "code": "fprintf(out, \"%.2f\\n\", data[i]);", "text": "fprintf is printf with a destination as its first argument. Everything about the format string works the same way." },
+        { "line": "16", "code": "fclose(out);", "text": "Closes the handle and flushes anything still sitting in the buffer. Without fclose the last values may never reach the disk, and the next fopen may read an incomplete file." },
+        { "line": "19", "code": "FILE *in = fopen(\"readings.txt\", \"r\");", "text": "A fresh handle for reading. \"r\" does not create anything; if the file is missing you get NULL." },
+        { "line": "30", "code": "while (fscanf(in, \"%lf\", &value) == 1) {", "text": "The loop condition is the number of items converted. It becomes 0 or EOF at the end of the file, so the loop stops on its own. Testing != EOF instead would spin forever on a line it could not convert." },
+        { "line": "31", "code": "printf(\" %.2f\", value);", "text": "A space BEFORE each value, after the label \"read back:\". That gives single spaces between the numbers and no trailing space." },
+        { "line": "36", "code": "fclose(in);", "text": "Close the read handle too. Every fopen needs a matching fclose." },
+        { "line": "38", "code": "printf(\"sum = %.2f\\n\", sum);", "text": "The total of what came back out of the file, which is the proof that the round trip worked." }
+      ],
+      "takeaway": "fopen, check for NULL, read or write, fclose. The mode string decides whether the file is created, emptied or appended to."
+    },
+
+    {
+      "id": "c18",
+      "title": "Growing buffer with malloc and realloc",
+      "difficulty": "Hard",
+      "topic": "Dynamic memory",
+      "statement": "Read integers from the input until a 0 is read, or the input runs out. You do not know in advance how many there will be, so you may not use a fixed array.\n\nStart with room for 2 values from malloc, and double the capacity with realloc whenever it is full. Print how many you stored, the values on one line, and the largest. Free the memory before you finish.\n\nThe terminating 0 is not stored.",
+      "notes": "Always assign the result of realloc to a temporary pointer first. If realloc fails it returns NULL, and assigning that straight back loses the only pointer to your data.",
+      "starter": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void)\n{\n    /* your code here */\n    return 0;\n}\n",
+      "samples": [
+        {
+          "input": "5 3 9 2 7 0",
+          "output": "count  = 5\nvalues = 5 3 9 2 7\nmax    = 9"
+        }
+      ],
+      "tests": [
+        { "name": "Five values then a zero", "stdin": "5 3 9 2 7 0\n", "expected_stdout": "count  = 5\nvalues = 5 3 9 2 7\nmax    = 9\n" },
+        { "name": "Only one value", "stdin": "42 0\n", "expected_stdout": "count  = 1\nvalues = 42\nmax    = 42\n" },
+        { "name": "Nothing before the zero", "stdin": "0\n", "expected_stdout": "count  = 0\nvalues =\nmax    = none\n" },
+        { "name": "Enough values to force several regrowths", "stdin": "1 2 3 4 5 6 7 8 9 0\n", "expected_stdout": "count  = 9\nvalues = 1 2 3 4 5 6 7 8 9\nmax    = 9\n" }
+      ],
+      "solution": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void)\n{\n    int capacity = 2;\n    int count = 0;\n    int *values = malloc(capacity * sizeof(int));\n\n    if (values == NULL) {\n        printf(\"out of memory\\n\");\n        return 1;\n    }\n\n    int v;\n    while (scanf(\"%d\", &v) == 1 && v != 0) {\n        if (count == capacity) {\n            int new_capacity = capacity * 2;\n            int *grown = realloc(values, new_capacity * sizeof(int));\n            if (grown == NULL) {\n                free(values);\n                printf(\"out of memory\\n\");\n                return 1;\n            }\n            values = grown;\n            capacity = new_capacity;\n        }\n        values[count] = v;\n        count++;\n    }\n\n    printf(\"count  = %d\\n\", count);\n\n    printf(\"values =\");\n    for (int i = 0; i < count; i++) {\n        printf(\" %d\", values[i]);\n    }\n    printf(\"\\n\");\n\n    if (count == 0) {\n        printf(\"max    = none\\n\");\n    } else {\n        int max = values[0];\n        for (int i = 1; i < count; i++) {\n            if (values[i] > max) {\n                max = values[i];\n            }\n        }\n        printf(\"max    = %d\\n\", max);\n    }\n\n    free(values);\n    return 0;\n}\n",
+      "explanation": [
+        { "line": "2", "code": "#include <stdlib.h>", "text": "malloc, realloc and free are declared here, not in stdio.h. Leaving it out is one of the most common compile warnings in this topic." },
+        { "line": "6-7", "code": "int capacity = 2; int count = 0;", "text": "Two different numbers: capacity is how many fit, count is how many are actually there. Mixing them up is the usual source of bugs in a growing buffer." },
+        { "line": "8", "code": "int *values = malloc(capacity * sizeof(int));", "text": "malloc takes a number of BYTES, so the count is multiplied by sizeof(int). The memory it returns is uninitialised: reading it before writing gives rubbish. calloc would zero it for you." },
+        { "line": "10-13", "code": "if (values == NULL) { ... }", "text": "malloc returns NULL when it cannot get the memory. Writing through a NULL pointer crashes." },
+        { "line": "16", "code": "while (scanf(\"%d\", &v) == 1 && v != 0) {", "text": "Two stopping conditions: the input ran out, or a 0 arrived. && short-circuits, so v is only tested after scanf has actually set it." },
+        { "line": "17", "code": "if (count == capacity) {", "text": "Full means count has reached capacity, because the valid indexes are 0 to capacity-1. Testing count > capacity would be one element too late." },
+        { "line": "19", "code": "int *grown = realloc(values, new_capacity * sizeof(int));", "text": "realloc may return a DIFFERENT address, having copied your data there. Catching it in a temporary is the safe habit: if it returns NULL, values still points at the original block and nothing is lost." },
+        { "line": "20-24", "code": "if (grown == NULL) { free(values); ... }", "text": "Clean up on the failure path too. Writing values = realloc(values, ...) instead would overwrite the only pointer you had and leak the whole block." },
+        { "line": "25-26", "code": "values = grown; capacity = new_capacity;", "text": "Only once the new block is known to be good do we start using it. Doubling rather than adding one keeps the number of copies small." },
+        { "line": "28-29", "code": "values[count] = v; count++;", "text": "Store at the first free slot, then move the marker along. Dynamic memory is indexed with [] exactly like an ordinary array." },
+        { "line": "39-48", "code": "find the largest", "text": "Seeded from values[0], and only after checking that there is at least one element." },
+        { "line": "50", "code": "free(values);", "text": "Hands the memory back. Every malloc or realloc needs exactly one free, and the pointer must not be used afterwards." }
+      ],
+      "takeaway": "malloc sizes in bytes, check for NULL, realloc into a temporary, free once at the end. Keep capacity and count as separate variables."
+    }
+  ]
+}

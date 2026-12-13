@@ -1,0 +1,1488 @@
+{
+  "section": "c-programming",
+  "mcqs": [
+
+    {
+      "id": "m01", "type": "output", "difficulty": "Easy", "topic": "Integer division", "verify": true,
+      "question": "What does this program print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int a = 7, b = 2;\n    printf(\"%d %.1f\\n\", a / b, (double)a / b);\n    return 0;\n}\n",
+      "options": ["3 3.5", "3.5 3.5", "3 3.0", "4 3.5"],
+      "answer": 0,
+      "option_notes": [
+        "a / b has two int operands, so it is integer division: 3, with the .5 thrown away. The cast in (double)a / b turns one operand into a double, so that division is done in floating point and gives 3.5.",
+        "a / b cannot give 3.5. Both operands are int, so the result is an int and the fraction is discarded before printf ever sees it.",
+        "The second value is printed with %.1f from a double division, so it is 3.5, not 3.0.",
+        "Integer division truncates towards zero; it does not round. 7 / 2 is 3, not 4."
+      ],
+      "explanation": "Division between two ints is integer division: the fractional part is thrown away, not rounded. Casting one operand to double makes the whole expression floating point."
+    },
+
+    {
+      "id": "m02", "type": "output", "difficulty": "Easy", "topic": "Integer division", "verify": true,
+      "question": "What does this program print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    printf(\"%d %d %d\\n\", -7 / 2, -7 % 2, 7 % -2);\n    return 0;\n}\n",
+      "options": ["-3 -1 1", "-4 1 -1", "-3 1 1", "-4 -1 -1"],
+      "answer": 0,
+      "option_notes": [
+        "Since C99, integer division truncates towards zero, so -7 / 2 is -3. The remainder then takes the sign of the left operand: -7 % 2 is -1 and 7 % -2 is 1.",
+        "-4 would be rounding towards minus infinity, which is what Python does but not C.",
+        "The sign of % follows the LEFT operand, so -7 % 2 is -1, not 1.",
+        "7 % -2 has a positive left operand, so the remainder is positive: 1."
+      ],
+      "explanation": "C truncates division towards zero and makes the remainder take the sign of the dividend, so (a/b)*b + a%b always gives back a."
+    },
+
+    {
+      "id": "m03", "type": "output", "difficulty": "Medium", "topic": "Precedence", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 3, j = 4, k = 5;\n    printf(\"%d\\n\", i % j + i < k);\n    return 0;\n}\n",
+      "options": ["0", "1", "6", "3"],
+      "answer": 0,
+      "option_notes": [
+        "% binds tightest, then +, then <. So it is ((i % j) + i) < k, which is (3 + 3) < 5, which is 6 < 5, which is false, so 0.",
+        "The comparison is false, so the value is 0, not 1.",
+        "6 is the value of the left-hand side before the comparison. The < still has to be applied.",
+        "3 is i % j on its own. The + i and the comparison still follow."
+      ],
+      "explanation": "Arithmetic operators bind tighter than relational ones, and a comparison yields 1 for true or 0 for false."
+    },
+
+    {
+      "id": "m04", "type": "output", "difficulty": "Medium", "topic": "Precedence", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 10, j = 5;\n    printf(\"%d\\n\", !i < j);\n    return 0;\n}\n",
+      "options": ["1", "0", "5", "10"],
+      "answer": 0,
+      "option_notes": [
+        "! is a unary operator and binds tighter than <. i is 10, which is true, so !i is 0, and 0 < 5 is true, so 1.",
+        "This would be the answer if ! applied to the whole comparison, but it does not: !(i < j) is a different expression.",
+        "A relational operator always produces 0 or 1, never one of the operands.",
+        "Same reason: the result of < is only ever 0 or 1."
+      ],
+      "explanation": "Unary ! binds tighter than any binary operator, so !i < j means (!i) < j."
+    },
+
+    {
+      "id": "m05", "type": "output", "difficulty": "Medium", "topic": "Precedence", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 3, j = 2, k = 1;\n    printf(\"%d\\n\", i < j == j < k);\n    return 0;\n}\n",
+      "options": ["1", "0", "2", "3"],
+      "answer": 0,
+      "option_notes": [
+        "< binds tighter than ==, so this is (i < j) == (j < k). 3 < 2 is 0 and 2 < 1 is 0, and 0 == 0 is true, so 1.",
+        "Both comparisons are false, and two falses are equal to each other, so the == is true.",
+        "== only ever yields 0 or 1.",
+        "== only ever yields 0 or 1."
+      ],
+      "explanation": "Relational operators (< > <= >=) bind tighter than equality operators (== !=), so two false results compare equal and give 1."
+    },
+
+    {
+      "id": "m06", "type": "output", "difficulty": "Medium", "topic": "Short-circuit evaluation", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 7, j = 8, k = 9;\n    printf(\"%d \", i - 7 && j++ < k);\n    printf(\"%d %d %d\\n\", i, j, k);\n    return 0;\n}\n",
+      "options": ["0 7 8 9", "0 7 9 9", "1 7 9 9", "1 7 8 9"],
+      "answer": 0,
+      "option_notes": [
+        "i - 7 is 0, which is false. && stops there: the right-hand side is never evaluated, so j++ never happens and j stays 8. The whole expression is 0.",
+        "This assumes j++ ran. It did not: && short-circuits as soon as the left side is false.",
+        "i - 7 is 0, so the && is false, giving 0 and not 1.",
+        "The && is false, so the printed value is 0."
+      ],
+      "explanation": "&& evaluates its right operand only when the left one is true. Any side effect on the right, such as j++, simply does not happen."
+    },
+
+    {
+      "id": "m07", "type": "output", "difficulty": "Medium", "topic": "Short-circuit evaluation", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 7, j = 8, k = 9;\n    printf(\"%d \", (i - j) || (j = k));\n    printf(\"%d %d %d\\n\", i, j, k);\n    return 0;\n}\n",
+      "options": ["1 7 8 9", "1 7 9 9", "0 7 9 9", "1 7 8 8"],
+      "answer": 0,
+      "option_notes": [
+        "i - j is -1. In C any non-zero value is true, including a negative one, so || stops immediately: the assignment j = k never runs and j stays 8.",
+        "This assumes the assignment ran. || short-circuits on a true left operand, so it did not.",
+        "-1 is non-zero and therefore true, so the || gives 1.",
+        "k is never changed by this expression."
+      ],
+      "explanation": "Truth in C is 'not zero'. -1 is true, so || short-circuits and the assignment on the right is skipped."
+    },
+
+    {
+      "id": "m08", "type": "output", "difficulty": "Hard", "topic": "Short-circuit evaluation", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 1, j = 1, k = 1;\n    printf(\"%d \", 4 + i || ++j && ++k);\n    printf(\"%d %d %d\\n\", i, j, k);\n    return 0;\n}\n",
+      "options": ["1 1 1 1", "1 1 2 2", "1 1 2 1", "5 1 1 1"],
+      "answer": 0,
+      "option_notes": [
+        "&& binds tighter than ||, so this is (4 + i) || (++j && ++k). 4 + i is 5, which is true, so the whole right-hand side is skipped and neither ++j nor ++k runs.",
+        "Both increments are skipped by the short circuit, so j and k stay at 1.",
+        "++j is on the skipped side of the ||, so it does not run either.",
+        "|| produces 1 or 0, never the value 5."
+      ],
+      "explanation": "&& binds tighter than ||. Once the left operand of || is true, everything on the right, increments included, is skipped."
+    },
+
+    {
+      "id": "m09", "type": "output", "difficulty": "Medium", "topic": "Compound assignment", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i, j, k;\n    i = j = k = 1;\n    i += j += k;\n    printf(\"%d %d %d\\n\", i, j, k);\n    return 0;\n}\n",
+      "options": ["3 2 1", "2 2 1", "3 1 1", "2 1 1"],
+      "answer": 0,
+      "option_notes": [
+        "Assignment groups right to left, so j += k happens first: j becomes 2. That expression's value is 2, so i += 2 makes i 3. k is untouched.",
+        "i gets the NEW value of j, which is 2, added to its old value of 1, giving 3.",
+        "j += k really does change j, to 2.",
+        "Both assignments happen; only k is left alone."
+      ],
+      "explanation": "Assignment operators group right to left, and an assignment is an expression whose value is what was just stored."
+    },
+
+    {
+      "id": "m10", "type": "output", "difficulty": "Medium", "topic": "Compound assignment", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 1, j = 2, k = 3;\n    i -= j -= k;\n    printf(\"%d %d %d\\n\", i, j, k);\n    return 0;\n}\n",
+      "options": ["2 -1 3", "0 -1 3", "2 1 3", "-4 -1 3"],
+      "answer": 0,
+      "option_notes": [
+        "Right to left: j -= k makes j equal to 2 - 3 = -1, and that is the value used next, so i -= -1 makes i equal to 1 + 1 = 2.",
+        "Subtracting a negative adds, so i goes up to 2 rather than down.",
+        "j really does become -1.",
+        "i -= (-1) is i + 1, not i - 3."
+      ],
+      "explanation": "Work right to left, and remember that subtracting a negative value adds."
+    },
+
+    {
+      "id": "m11", "type": "output", "difficulty": "Easy", "topic": "Increment and decrement", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 10, j = 5;\n    printf(\"%d \", i++ - ++j);\n    printf(\"%d %d\\n\", i, j);\n    return 0;\n}\n",
+      "options": ["4 11 6", "5 11 6", "4 10 5", "5 10 6"],
+      "answer": 0,
+      "option_notes": [
+        "i++ yields the OLD value 10 and then makes i 11. ++j makes j 6 first and yields 6. So the subtraction is 10 - 6 = 4, and afterwards i is 11 and j is 6.",
+        "This uses 11 - 6. i++ gives the value BEFORE the increment, which is 10.",
+        "Both increments do take effect; they just happen at different moments relative to the value yielded.",
+        "i++ still increments i, so i ends at 11."
+      ],
+      "explanation": "Postfix ++ hands back the old value then increments. Prefix ++ increments first and hands back the new value. Both leave the variable incremented."
+    },
+
+    {
+      "id": "m12", "type": "output", "difficulty": "Medium", "topic": "Increment and decrement", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 5;\n    int j = 3 - 2 * i++;\n    printf(\"%d %d\\n\", i, j);\n    return 0;\n}\n",
+      "options": ["6 -7", "6 -9", "5 -7", "6 7"],
+      "answer": 0,
+      "option_notes": [
+        "i++ yields 5, so j is 3 - 2 * 5 = 3 - 10 = -7. The increment still happens, leaving i at 6.",
+        "-9 would come from using 6 in the multiplication. The postfix form uses the old value, 5.",
+        "The increment does take effect, so i is 6 afterwards.",
+        "* binds tighter than -, so it is 3 - (2 * 5), not (3 - 2) * 5."
+      ],
+      "explanation": "The old value is used in the expression; the variable is still left incremented afterwards."
+    },
+
+    {
+      "id": "m13", "type": "output", "difficulty": "Medium", "topic": "Increment and decrement", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 7;\n    int j = 3 + --i * 2;\n    printf(\"%d %d\\n\", i, j);\n    return 0;\n}\n",
+      "options": ["6 15", "6 17", "7 17", "6 16"],
+      "answer": 0,
+      "option_notes": [
+        "--i makes i 6 and yields 6. Then 3 + 6 * 2 is 3 + 12 = 15, because * binds tighter than +.",
+        "17 would use 7 in the multiplication, but the prefix form decrements before yielding.",
+        "i is decremented, so it ends at 6.",
+        "6 * 2 is 12 and 3 + 12 is 15."
+      ],
+      "explanation": "Prefix -- changes the variable first, then hands back the new value."
+    },
+
+    {
+      "id": "m14", "type": "output", "difficulty": "Easy", "topic": "Data types and sizeof", "verify": true,
+      "question": "On a 64-bit Windows machine with MinGW, what does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    char c;\n    short s;\n    int i;\n    double d;\n    printf(\"%zu %zu %zu %zu\\n\", sizeof c, sizeof s, sizeof i, sizeof d);\n    return 0;\n}\n",
+      "options": ["1 2 4 8", "1 2 2 8", "1 4 4 8", "2 2 4 8"],
+      "answer": 0,
+      "option_notes": [
+        "char is always exactly 1 by definition, short is 2, int is 4 and double is 8 on this platform.",
+        "short and int are different sizes here: 2 and 4.",
+        "short is 2 bytes, not 4.",
+        "sizeof(char) is 1 on every conforming C implementation, by definition."
+      ],
+      "explanation": "sizeof(char) is 1 everywhere. The others are platform dependent, but 2, 4 and 8 are what you get on a normal 64-bit desktop build."
+    },
+
+    {
+      "id": "m15", "type": "output", "difficulty": "Hard", "topic": "Arrays and pointers", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nvoid show(int a[])\n{\n    printf(\"%zu\\n\", sizeof a);\n}\n\nint main(void)\n{\n    int a[10];\n    printf(\"%zu\\n\", sizeof a);\n    show(a);\n    return 0;\n}\n",
+      "options": ["40\n8", "40\n40", "8\n8", "10\n10"],
+      "answer": 0,
+      "option_notes": [
+        "In main, a really is an array of 10 ints, so sizeof is 10 * 4 = 40. As a parameter, int a[] is just another way of writing int *a, so sizeof there is the size of a pointer: 8 on a 64-bit build.",
+        "The array does not survive the call. Parameters declared as arrays are pointers, so the size information is lost.",
+        "Inside main the compiler knows the real array, so it is 40, not 8.",
+        "sizeof reports bytes, not the number of elements. You get the element count with sizeof a / sizeof a[0], and only where a is a real array."
+      ],
+      "explanation": "An array passed to a function decays to a pointer to its first element. This is exactly why functions that take arrays also need a length parameter."
+    },
+
+    {
+      "id": "m16", "type": "output", "difficulty": "Medium", "topic": "Arrays and pointers", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int a[5] = {10, 20, 30, 40, 50};\n    int *p = a + 2;\n    printf(\"%d %d %d\\n\", *p, *(p + 1), p[-1]);\n    return 0;\n}\n",
+      "options": ["30 40 20", "30 40 10", "20 30 10", "30 31 29"],
+      "answer": 0,
+      "option_notes": [
+        "a + 2 points at a[2], so *p is 30. Pointer arithmetic counts ELEMENTS, so p + 1 is a[3] = 40 and p[-1] is a[1] = 20.",
+        "p[-1] is one element back from a[2], which is a[1] = 20, not a[0].",
+        "p points at a[2], so *p is 30.",
+        "Adding 1 to an int pointer moves 4 bytes, to the next element; it does not add 1 to the value."
+      ],
+      "explanation": "Pointer arithmetic is in units of the pointed-to type, and p[n] is defined as *(p + n), which is why p[-1] is legal here."
+    },
+
+    {
+      "id": "m17", "type": "output", "difficulty": "Hard", "topic": "Pointers", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int a[3] = {1, 2, 3};\n    int *p = a;\n    int v = *p++;\n    printf(\"%d %d\\n\", v, *p);\n    return 0;\n}\n",
+      "options": ["1 2", "2 2", "1 1", "2 3"],
+      "answer": 0,
+      "option_notes": [
+        "++ binds tighter than *, so *p++ means *(p++): take the old pointer, read through it to get 1, and leave p pointing one element further on, at a[1] = 2.",
+        "The postfix increment yields the OLD pointer, so the value read is a[0] = 1.",
+        "p really is advanced, so *p afterwards is a[1], not a[0].",
+        "v is read before the pointer moves, so it is 1."
+      ],
+      "explanation": "*p++ increments the POINTER and dereferences the old value. To increment the value you must write (*p)++."
+    },
+
+    {
+      "id": "m18", "type": "output", "difficulty": "Medium", "topic": "Pointers", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int x = 5;\n    int *p = &x;\n    (*p)++;\n    *p += 10;\n    printf(\"%d %d\\n\", x, *p);\n    return 0;\n}\n",
+      "options": ["16 16", "5 16", "6 16", "16 5"],
+      "answer": 0,
+      "option_notes": [
+        "(*p)++ makes x 6, then *p += 10 makes it 16. x and *p are two names for the same storage, so both print 16.",
+        "x is changed through the pointer; it does not keep its old value.",
+        "Both statements run, so x ends at 16, not 6.",
+        "*p reads the same object as x, so the two can never differ."
+      ],
+      "explanation": "A pointer gives a second name for an object. Writing through it changes the original."
+    },
+
+    {
+      "id": "m19", "type": "output", "difficulty": "Medium", "topic": "Functions", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nvoid bump(int x)\n{\n    x = x + 1;\n}\n\nint main(void)\n{\n    int a = 1;\n    bump(a);\n    printf(\"%d\\n\", a);\n    return 0;\n}\n",
+      "options": ["1", "2", "0", "The address of a"],
+      "answer": 0,
+      "option_notes": [
+        "C passes arguments by value. bump receives a COPY of a, increments the copy, and the copy disappears when the function returns. a in main is untouched.",
+        "To get 2 the function would have to take int *x and the call would have to be bump(&a).",
+        "Nothing sets a to 0.",
+        "printf with %d prints the value, and in any case nothing here takes an address."
+      ],
+      "explanation": "Everything in C is passed by value. The only way a function can change a caller's variable is to be given its address."
+    },
+
+    {
+      "id": "m20", "type": "output", "difficulty": "Medium", "topic": "Functions", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nvoid tick(void)\n{\n    static int n = 0;\n    n++;\n    printf(\"%d \", n);\n}\n\nint main(void)\n{\n    tick();\n    tick();\n    tick();\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "options": ["1 2 3", "1 1 1", "0 1 2", "3 3 3"],
+      "answer": 0,
+      "option_notes": [
+        "A static local keeps its value between calls and its initialiser runs only once, before main starts. So n counts 1, 2, 3.",
+        "This is what you would get WITHOUT static: an ordinary local is created fresh at every call.",
+        "n is incremented before it is printed, so the first value shown is 1.",
+        "Each call increments n by exactly one."
+      ],
+      "explanation": "static on a local variable changes its lifetime, not its visibility: it lives for the whole program but is still only nameable inside that function."
+    },
+
+    {
+      "id": "m21", "type": "output", "difficulty": "Hard", "topic": "Recursion", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint f(int n)\n{\n    if (n <= 0) {\n        return 0;\n    }\n    return n + f(n - 2);\n}\n\nint main(void)\n{\n    printf(\"%d\\n\", f(7));\n    return 0;\n}\n",
+      "options": ["16", "28", "12", "7"],
+      "answer": 0,
+      "option_notes": [
+        "The chain is 7 + 5 + 3 + 1 + f(-1), and f(-1) returns 0, so the total is 16. Note that it steps down by 2 and overshoots zero to -1, which the n <= 0 test still catches.",
+        "28 is 7+6+5+4+3+2+1, which is what you would get stepping down by 1.",
+        "12 would be 7+5 only, stopping too early.",
+        "The recursive calls do add more; it does not simply return n."
+      ],
+      "explanation": "Trace it as a chain of additions and check what the base case actually catches. Here n becomes -1, not 0, which is why the test is n <= 0 and not n == 0."
+    },
+
+    {
+      "id": "m22", "type": "output", "difficulty": "Hard", "topic": "Recursion", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nvoid p(int n)\n{\n    if (n == 0) {\n        return;\n    }\n    p(n - 1);\n    printf(\"%d \", n);\n}\n\nint main(void)\n{\n    p(4);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "options": ["1 2 3 4", "4 3 2 1", "4 4 4 4", "1 2 3"],
+      "answer": 0,
+      "option_notes": [
+        "The call comes BEFORE the printf, so every level goes all the way down to p(0) before anything is printed. The deepest call then returns first and prints 1, then 2, and so on back up.",
+        "That is what you get if the printf comes BEFORE the recursive call. Swapping those two lines reverses the output.",
+        "Each level has its own n, counting 1 to 4.",
+        "p(4) does print 4 as the last level unwinds."
+      ],
+      "explanation": "Whether you recurse before or after the printf decides the order. Printing on the way back out reverses it."
+    },
+
+    {
+      "id": "m23", "type": "output", "difficulty": "Easy", "topic": "Loops", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 1;\n    while (i <= 128) {\n        printf(\"%d \", i);\n        i *= 2;\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "options": ["1 2 4 8 16 32 64 128", "1 2 4 8 16 32 64", "2 4 8 16 32 64 128", "1 2 4 8 16 32 64 128 256"],
+      "answer": 0,
+      "option_notes": [
+        "i starts at 1 and doubles. The condition is <=, so 128 is printed, and the next value 256 fails the test.",
+        "128 passes the <= 128 test, so it is printed too.",
+        "The first value printed is i before any doubling, which is 1.",
+        "256 fails the test i <= 128, so the loop stops before printing it."
+      ],
+      "explanation": "Check both ends of a loop: the first value printed and whether the final value passes the condition. <= includes the limit, < excludes it."
+    },
+
+    {
+      "id": "m24", "type": "output", "difficulty": "Easy", "topic": "Loops", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 9384;\n    do {\n        printf(\"%d \", i);\n        i /= 10;\n    } while (i > 0);\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "options": ["9384 938 93 9", "9384 938 93 9 0", "938 93 9", "9384 938 93"],
+      "answer": 0,
+      "option_notes": [
+        "Integer division chops a digit off each time. After printing 9, i becomes 0, the condition i > 0 fails, and the loop ends without printing 0.",
+        "0 is never printed, because the test happens after 9 is printed and i has become 0.",
+        "A do-while always runs its body once before testing, so 9384 is printed first.",
+        "9 is printed: at that point i is still 9, and only then does the division make it 0."
+      ],
+      "explanation": "A do-while tests at the BOTTOM, so the body always runs at least once. Repeated integer division by 10 is the standard way to walk a number's digits."
+    },
+
+    {
+      "id": "m25", "type": "output", "difficulty": "Medium", "topic": "Loops", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int sum = 0;\n    for (int i = 0; i < 10; i++) {\n        if (i % 2) {\n            continue;\n        }\n        sum += i;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n",
+      "options": ["20", "25", "45", "30"],
+      "answer": 0,
+      "option_notes": [
+        "i % 2 is 1 for odd i, which is true, so continue skips those. What is left is 0 + 2 + 4 + 6 + 8 = 20.",
+        "25 is 1 + 3 + 5 + 7 + 9, the odd numbers. Those are the ones being skipped.",
+        "45 is the sum of all of 0 to 9, which would be the answer with no continue at all.",
+        "30 would include 10, which the loop never reaches since the condition is i < 10."
+      ],
+      "explanation": "continue jumps straight to the next iteration. Remember that in C a non-zero value is true, so if (i % 2) means 'if i is odd'."
+    },
+
+    {
+      "id": "m26", "type": "output", "difficulty": "Hard", "topic": "Loops", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i, j;\n    for (i = 5, j = i - 1; i > 0, j > 0; --i, j = i - 1) {\n        printf(\"%d \", i);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "options": ["5 4 3 2", "5 4 3 2 1", "5 4 3", "4 3 2 1"],
+      "answer": 0,
+      "option_notes": [
+        "The condition contains a comma operator, which evaluates the left side, throws it away, and uses the right side. So only j > 0 controls the loop. When i reaches 1, j becomes 0 and the loop stops, so 1 is never printed.",
+        "By the time i is 1, j is 0 and the condition is already false, so 1 is not printed.",
+        "The loop runs four times, while j is 4, 3, 2 and 1.",
+        "The first value printed is 5, before any decrement."
+      ],
+      "explanation": "In a condition, the comma operator discards everything but its last operand. i > 0 here is dead code, which is exactly the trap."
+    },
+
+    {
+      "id": "m27", "type": "output", "difficulty": "Medium", "topic": "Loops", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i;\n    for (i = 0; i < 5; i++) {\n        ;\n    }\n    printf(\"%d\\n\", i);\n    return 0;\n}\n",
+      "options": ["5", "4", "6", "0"],
+      "answer": 0,
+      "option_notes": [
+        "The loop ends when the condition fails, and that happens the first time i is not less than 5. So i is 5 when the loop exits.",
+        "4 is the last value for which the body ran, but i is incremented once more before the final test.",
+        "The increment that makes the test fail runs exactly once, taking i from 4 to 5.",
+        "i is declared outside the loop, so it keeps its final value."
+      ],
+      "explanation": "After a for loop, the counter holds the first value that FAILED the condition. Note this only works because i is declared outside the loop."
+    },
+
+    {
+      "id": "m28", "type": "output", "difficulty": "Easy", "topic": "Switch", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int x = 2;\n    switch (x) {\n        case 1: printf(\"one \");\n        case 2: printf(\"two \");\n        case 3: printf(\"three \"); break;\n        case 4: printf(\"four \");\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+      "options": ["two three", "two", "one two three", "two three four"],
+      "answer": 0,
+      "option_notes": [
+        "Control enters at case 2 and then FALLS THROUGH into case 3, because case 2 has no break. The break at the end of case 3 is what finally stops it.",
+        "This would be right if case 2 ended with a break, but it does not.",
+        "case 1 is above the entry point. A switch jumps straight to the matching label; it does not run the ones before it.",
+        "The break at the end of case 3 stops execution before case 4."
+      ],
+      "explanation": "A switch jumps to the matching label and then keeps going until a break or the closing brace. Missing breaks are the classic switch exam question."
+    },
+
+    {
+      "id": "m29", "type": "output", "difficulty": "Medium", "topic": "Switch", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int n = 7;\n    switch (n % 3) {\n        case 0:\n            printf(\"zero\\n\");\n            break;\n        case 1:\n            printf(\"one\\n\");\n            break;\n        default:\n            printf(\"other\\n\");\n    }\n    return 0;\n}\n",
+      "options": ["one", "zero", "other", "Nothing is printed"],
+      "answer": 0,
+      "option_notes": [
+        "7 % 3 is 1, so case 1 matches and prints one.",
+        "7 % 3 is 1, not 0. 7 is not a multiple of 3.",
+        "default only runs when no case matched, and case 1 does match.",
+        "A switch with a matching case always runs it."
+      ],
+      "explanation": "Work out the controlling expression first, then find the matching label. 7 = 2*3 + 1, so the remainder is 1."
+    },
+
+    {
+      "id": "m30", "type": "output", "difficulty": "Easy", "topic": "Data types and sizeof", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    char c = 'A';\n    printf(\"%c %d %c\\n\", c, c, c + 2);\n    return 0;\n}\n",
+      "options": ["A 65 C", "A A C", "65 65 67", "A 65 67"],
+      "answer": 0,
+      "option_notes": [
+        "A char holds a small integer: 'A' is 65. %c prints it as a character, %d prints the number, and c + 2 is 67, which %c shows as C.",
+        "%d asks for the number, so the middle item is 65.",
+        "%c asks for a character, so the first item is A, not 65.",
+        "The third conversion is %c, so 67 is shown as the letter C."
+      ],
+      "explanation": "There is no separate character type in C: 'A' is just the int 65. The conversion in printf decides whether you see the number or the glyph."
+    },
+
+    {
+      "id": "m31", "type": "output", "difficulty": "Hard", "topic": "Data types and sizeof", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    unsigned char c = 250;\n    c += 10;\n    printf(\"%u\\n\", c);\n    return 0;\n}\n",
+      "options": ["4", "260", "255", "0"],
+      "answer": 0,
+      "option_notes": [
+        "An unsigned char holds 0 to 255. Unsigned arithmetic wraps round modulo 256, so 260 becomes 260 - 256 = 4. This is well defined, unlike signed overflow.",
+        "260 does not fit in 8 bits, so it cannot be stored.",
+        "Unsigned types wrap round rather than saturating at the maximum.",
+        "The result wraps to 4, not to 0."
+      ],
+      "explanation": "Unsigned overflow is defined to wrap round modulo 2 to the power of the width. Signed overflow, by contrast, is undefined behaviour."
+    },
+
+    {
+      "id": "m32", "type": "output", "difficulty": "Hard", "topic": "Data types and sizeof", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = -1;\n    unsigned u = 1;\n    printf(\"%d\\n\", i < u);\n    return 0;\n}\n",
+      "options": ["0", "1", "-1", "It will not compile"],
+      "answer": 0,
+      "option_notes": [
+        "When an int meets an unsigned int of the same rank, the int is converted to unsigned. -1 becomes 4294967295, which is not less than 1, so the result is 0.",
+        "Reading it as ordinary maths gives 1, which is exactly the trap. The conversion happens before the comparison.",
+        "A relational operator yields only 0 or 1.",
+        "It compiles. gcc -Wall will warn about the signed/unsigned comparison, but a warning is not an error."
+      ],
+      "explanation": "Mixing signed and unsigned in a comparison converts the signed value to unsigned, which turns small negatives into huge positives. Take the warning seriously."
+    },
+
+    {
+      "id": "m33", "type": "output", "difficulty": "Medium", "topic": "Data types and sizeof", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    double a = 0.1 + 0.2;\n    printf(\"%d %.17f\\n\", a == 0.3, a);\n    return 0;\n}\n",
+      "options": ["0 0.30000000000000004", "1 0.30000000000000000", "0 0.29999999999999999", "1 0.30000000000000004"],
+      "answer": 0,
+      "option_notes": [
+        "Neither 0.1 nor 0.2 can be stored exactly in binary floating point, and their sum comes out a hair above 0.3, so the comparison is false.",
+        "The comparison is false: the stored sum is not bit-for-bit equal to the stored 0.3.",
+        "The sum lands just ABOVE 0.3, at ...004, not below it.",
+        "a == 0.3 is false here, so the first value is 0."
+      ],
+      "explanation": "Never compare floating-point values with ==. Compare the absolute difference against a small tolerance instead."
+    },
+
+    {
+      "id": "m34", "type": "output", "difficulty": "Medium", "topic": "Strings and string.h", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    char s[] = \"hello\";\n    printf(\"%zu %zu\\n\", sizeof s, strlen(s));\n    return 0;\n}\n",
+      "options": ["6 5", "5 5", "6 6", "5 6"],
+      "answer": 0,
+      "option_notes": [
+        "sizeof counts the whole array, which is 5 letters plus the '\\0' terminator, so 6. strlen counts characters up to but not including the terminator, so 5.",
+        "sizeof includes the terminator, so it is one more than strlen here.",
+        "strlen stops AT the terminator and does not count it.",
+        "The two are the other way round: sizeof is the bigger one."
+      ],
+      "explanation": "sizeof is the storage; strlen is the text length. They differ by exactly one for a char array holding a string, and sizeof is useless on a char POINTER."
+    },
+
+    {
+      "id": "m35", "type": "output", "difficulty": "Medium", "topic": "Strings and string.h", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    char buf[20] = \"abc\";\n    strcat(buf, \"def\");\n    printf(\"%s %zu\\n\", buf, strlen(buf));\n    return 0;\n}\n",
+      "options": ["abcdef 6", "abc 3", "defabc 6", "abcdef 7"],
+      "answer": 0,
+      "option_notes": [
+        "strcat finds the '\\0' at the end of buf and writes from there, then terminates again. The result is abcdef, 6 characters long.",
+        "strcat really does modify buf in place.",
+        "strcat appends to the end of the FIRST argument; it does not put it in front.",
+        "strlen does not count the terminator, so the answer is 6."
+      ],
+      "explanation": "strcat appends to the first string and needs it to already be properly terminated, with enough room left for the result."
+    },
+
+    {
+      "id": "m36", "type": "output", "difficulty": "Medium", "topic": "Strings and string.h", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    printf(\"%d %d %d\\n\",\n           strcmp(\"abc\", \"abc\") == 0,\n           strcmp(\"abc\", \"abd\") < 0,\n           strcmp(\"abc\", \"ab\") > 0);\n    return 0;\n}\n",
+      "options": ["1 1 1", "1 0 0", "0 1 1", "1 1 0"],
+      "answer": 0,
+      "option_notes": [
+        "strcmp returns 0 for equal, a negative value when the first string sorts before the second, and a positive value when it sorts after. All three tests here are true.",
+        "'c' comes before 'd', so strcmp(\"abc\",\"abd\") is negative and the second test is true.",
+        "Two identical strings compare equal, so the first test is true.",
+        "\"abc\" is longer than its own prefix \"ab\", so it sorts after and strcmp is positive."
+      ],
+      "explanation": "Remember that EQUAL means strcmp returns ZERO. Writing if (strcmp(a, b)) tests for difference, which reads backwards."
+    },
+
+    {
+      "id": "m37", "type": "output", "difficulty": "Hard", "topic": "Strings and string.h", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    char s[] = \"radar\";\n    size_t n = strlen(s);\n    int ok = 1;\n    for (size_t i = 0; i < n / 2; i++) {\n        if (s[i] != s[n - 1 - i]) {\n            ok = 0;\n        }\n    }\n    printf(\"%d\\n\", ok);\n    return 0;\n}\n",
+      "options": ["1", "0", "5", "2"],
+      "answer": 0,
+      "option_notes": [
+        "This is a palindrome test. It pairs index i with index n-1-i and stops at the middle. radar reads the same both ways, so ok stays 1.",
+        "The string is a palindrome, so no pair ever differs.",
+        "ok only ever holds 0 or 1.",
+        "n / 2 is the loop bound, not the answer."
+      ],
+      "explanation": "Pairing i with n-1-i and stopping at n/2 is the standard way to walk a string from both ends. The middle character of an odd-length string needs no partner."
+    },
+
+    {
+      "id": "m38", "type": "output", "difficulty": "Medium", "topic": "Structs", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nstruct point {\n    int x;\n    int y;\n};\n\nint main(void)\n{\n    struct point a = {1, 2};\n    struct point b = a;\n    b.x = 99;\n    printf(\"%d %d\\n\", a.x, b.x);\n    return 0;\n}\n",
+      "options": ["1 99", "99 99", "1 2", "99 1"],
+      "answer": 0,
+      "option_notes": [
+        "Assigning one struct to another copies every field. b is an independent copy, so changing b.x leaves a.x alone.",
+        "That would be the case if b were a POINTER to a. It is not; it is a whole separate struct.",
+        "b.x is set to 99 on the line before the printf.",
+        "a.x is never modified, so it stays 1."
+      ],
+      "explanation": "Struct assignment copies the whole thing by value, including any arrays inside it. That is quite different from arrays, which cannot be assigned at all."
+    },
+
+    {
+      "id": "m39", "type": "output", "difficulty": "Medium", "topic": "Structs", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nstruct reading {\n    char name[8];\n    double value;\n};\n\nvoid bump(struct reading *r)\n{\n    r->value += 1.0;\n}\n\nint main(void)\n{\n    struct reading r = {\"TS100\", 23.5};\n    bump(&r);\n    printf(\"%s %.1f\\n\", r.name, r.value);\n    return 0;\n}\n",
+      "options": ["TS100 24.5", "TS100 23.5", "TS100 1.0", "It will not compile"],
+      "answer": 0,
+      "option_notes": [
+        "bump gets the address of r, so r->value += 1.0 changes the caller's struct. 23.5 + 1.0 is 24.5.",
+        "The function was given a pointer, so the change does reach back into main. Passing the struct by value is what would leave it at 23.5.",
+        "+= adds to the existing value rather than replacing it.",
+        "It compiles. r->value is the normal way to reach a field through a pointer."
+      ],
+      "explanation": "p->field is shorthand for (*p).field. Passing a pointer to a struct lets a function modify it, and avoids copying a large struct."
+    },
+
+    {
+      "id": "m40", "type": "output", "difficulty": "Medium", "topic": "Bitwise operators", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int a = 5, b = 3;\n    printf(\"%d %d %d %d\\n\", a & b, a | b, a ^ b, a << 1);\n    return 0;\n}\n",
+      "options": ["1 7 6 10", "8 8 8 10", "1 7 6 5", "0 7 6 10"],
+      "answer": 0,
+      "option_notes": [
+        "In binary 5 is 101 and 3 is 011. AND gives 001 = 1, OR gives 111 = 7, XOR gives 110 = 6, and shifting 5 left one place doubles it to 10.",
+        "& and | are bitwise, not arithmetic: they are not addition.",
+        "a << 1 doubles a, giving 10.",
+        "5 & 3 is 001, which is 1: both numbers have the lowest bit set."
+      ],
+      "explanation": "Write the numbers out in binary and apply the operator column by column. A left shift by n multiplies by 2 to the power n."
+    },
+
+    {
+      "id": "m41", "type": "output", "difficulty": "Hard", "topic": "Bitwise operators", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void)\n{\n    uint8_t port = 0xF0;\n    port |= (1u << 0);\n    port &= (uint8_t)~(1u << 7);\n    port ^= (1u << 4);\n    printf(\"0x%02X\\n\", (unsigned)port);\n    return 0;\n}\n",
+      "options": ["0x61", "0x71", "0xE1", "0x60"],
+      "answer": 0,
+      "option_notes": [
+        "Start at 1111 0000. Setting bit 0 gives 1111 0001 (0xF1). Clearing bit 7 gives 0111 0001 (0x71). Flipping bit 4 turns that 1 into a 0, giving 0110 0001 = 0x61.",
+        "0x71 is the value after the first two steps. The XOR still has to be applied.",
+        "Bit 7 is cleared by the &= step, so the top nibble cannot still be E.",
+        "Bit 0 was set and never cleared again, so the low digit is 1."
+      ],
+      "explanation": "Set with |= mask, clear with &= ~mask, flip with ^= mask. Track the value in binary one step at a time."
+    },
+
+    {
+      "id": "m42", "type": "output", "difficulty": "Easy", "topic": "printf and scanf", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    printf(\"%5d|%-5d|%05d|\\n\", 42, 42, 42);\n    return 0;\n}\n",
+      "options": ["   42|42   |00042|", "42   |   42|00042|", "   42|   42|42000|", "42|42|42|"],
+      "answer": 0,
+      "option_notes": [
+        "%5d pads with spaces on the left to a width of 5. The minus in %-5d pads on the right instead. The 0 in %05d pads with zeros on the left.",
+        "Without a minus sign the padding goes on the LEFT, so %5d gives three spaces then 42.",
+        "Zero padding also goes on the left: 00042, not 42000.",
+        "The width is respected, so the fields really are 5 characters wide."
+      ],
+      "explanation": "In a conversion, the number is a minimum field width, a leading minus means left align, and a leading zero means pad with zeros. This is how you line up columns."
+    },
+
+    {
+      "id": "m43", "type": "output", "difficulty": "Medium", "topic": "printf and scanf", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    printf(\"%.2f %.0f %.3f\\n\", 2.345, 2.71, 1.0 / 3.0);\n    return 0;\n}\n",
+      "options": ["2.35 3 0.333", "2.34 2 0.333", "2.34 3 0.333", "2.35 2 0.334"],
+      "answer": 0,
+      "option_notes": [
+        "printf ROUNDS to the requested number of places, it does not truncate. 2.345 goes to 2.35, 2.71 with no decimals goes to 3, and 1.0/3.0 is 0.3333... which rounds to 0.333.",
+        "This assumes printf chops the extra digits off. It rounds instead.",
+        "The first value rounds up to 2.35; printf does not truncate it to 2.34.",
+        "2.71 rounds to 3, and 0.3333... rounds down to 0.333, not up to 0.334."
+      ],
+      "explanation": "printf rounds rather than truncating. Beware of exact halfway cases such as 2.5 with %.0f: the answer there depends on the C library, so a well-set exam question will avoid them."
+    },
+
+    {
+      "id": "m44", "type": "output", "difficulty": "Hard", "topic": "printf and scanf", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int n = printf(\"abc\\n\");\n    printf(\"%d\\n\", n);\n    return 0;\n}\n",
+      "options": ["abc\n4", "abc\n3", "abc\n0", "abc\n1"],
+      "answer": 0,
+      "option_notes": [
+        "printf returns the number of characters it wrote. \"abc\\n\" is four characters: a, b, c and the newline.",
+        "3 forgets the newline, which is a real character that printf also counts.",
+        "0 would mean nothing was written.",
+        "printf does not return a success flag; it returns a count (or a negative value on error)."
+      ],
+      "explanation": "printf returns how many characters it output, which is occasionally useful and is a favourite exam question."
+    },
+
+    {
+      "id": "m45", "type": "output", "difficulty": "Hard", "topic": "Arrays and pointers", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int a[5] = {1, 2};\n    printf(\"%d %d %d\\n\", a[1], a[2], a[4]);\n    return 0;\n}\n",
+      "options": ["2 0 0", "2 1 1", "2 0 2", "The last three are rubbish"],
+      "answer": 0,
+      "option_notes": [
+        "When an initialiser list is shorter than the array, every remaining element is set to zero. So a[2] to a[4] are all 0.",
+        "The remaining elements are zeroed, not copies of earlier ones.",
+        "a[4] is zero like the rest of the unlisted elements.",
+        "They are well defined. An array with ANY initialiser has all its unlisted elements zeroed. Only an array with NO initialiser at all is left with rubbish."
+      ],
+      "explanation": "int a[5] = {1, 2}; zeroes the rest. That is also why int a[5] = {0}; is the usual way to zero a whole array."
+    },
+
+    {
+      "id": "m46", "type": "output", "difficulty": "Medium", "topic": "Arrays and pointers", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int a[4] = {3, 1, 4, 1};\n    int n = sizeof a / sizeof a[0];\n    int sum = 0;\n    for (int i = 0; i < n; i++) {\n        sum += a[i];\n    }\n    printf(\"%d %d\\n\", n, sum);\n    return 0;\n}\n",
+      "options": ["4 9", "16 9", "4 4", "16 16"],
+      "answer": 0,
+      "option_notes": [
+        "sizeof a is 16 bytes and sizeof a[0] is 4, so the division gives the element count, 4. The sum is 3+1+4+1 = 9.",
+        "16 is the size in BYTES. Dividing by the size of one element converts that to a count.",
+        "The loop really does add all four values, giving 9.",
+        "Neither value is 16: n is a count and sum is a total."
+      ],
+      "explanation": "sizeof a / sizeof a[0] is the standard way to get an array's length, but it only works where the real array is in scope, never on a pointer parameter."
+    },
+
+    {
+      "id": "m47", "type": "output", "difficulty": "Medium", "topic": "If / else", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int n = 4;\n    if (n % 2 == 0)\n        ;\n        printf(\"even\\n\");\n    printf(\"done\\n\");\n    return 0;\n}\n",
+      "options": ["even\ndone", "done", "even", "Nothing is printed"],
+      "answer": 0,
+      "option_notes": [
+        "The semicolon on its own IS the body of the if. The printf that follows is indented to look like the body but is actually a separate statement, so it always runs.",
+        "Both printf calls run, so even appears too.",
+        "The second printf also runs.",
+        "Both lines are printed. Try it with n = 3 and you still get even, which is how you spot the bug."
+      ],
+      "explanation": "A stray semicolon after if (...) makes an empty body. Indentation means nothing to the compiler. Always using braces prevents this."
+    },
+
+    {
+      "id": "m48", "type": "output", "difficulty": "Hard", "topic": "If / else", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int a = 0, b = 5;\n    if (a)\n        if (b)\n            printf(\"both\\n\");\n    else\n        printf(\"else\\n\");\n    printf(\"end\\n\");\n    return 0;\n}\n",
+      "options": ["end", "else\nend", "both\nend", "else"],
+      "answer": 0,
+      "option_notes": [
+        "An else always belongs to the NEAREST unmatched if, whatever the indentation suggests. So the else goes with if (b), not if (a). Since a is 0, the outer if is false and neither branch runs.",
+        "The else belongs to the inner if, which is never reached because a is 0.",
+        "a is 0, so the outer if is false and both is never printed.",
+        "The last printf is outside the if entirely, so end is always printed."
+      ],
+      "explanation": "The dangling else binds to the nearest if. Braces are the cure, and they are why most coding standards require them even for single statements."
+    },
+
+    {
+      "id": "m49", "type": "output", "difficulty": "Medium", "topic": "Functions", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint add(int a, int b)\n{\n    return a + b;\n}\n\nint main(void)\n{\n    int x = 2;\n    printf(\"%d\\n\", add(x, add(x, x)));\n    return 0;\n}\n",
+      "options": ["6", "4", "8", "2"],
+      "answer": 0,
+      "option_notes": [
+        "The inner add(2, 2) runs first and gives 4, then the outer call is add(2, 4), which gives 6.",
+        "4 is only the inner call's result; the outer call still has to add x.",
+        "8 would be 4 + 4, but the outer call's first argument is x, which is 2.",
+        "The function returns a sum, not its argument."
+      ],
+      "explanation": "Nested calls evaluate inside out: the inner result becomes an argument to the outer call."
+    },
+
+    {
+      "id": "m50", "type": "output", "difficulty": "Hard", "topic": "Dynamic memory", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void)\n{\n    int *p = calloc(4, sizeof(int));\n    if (p == NULL) {\n        return 1;\n    }\n    p[2] = 7;\n    printf(\"%d %d %d\\n\", p[0], p[2], p[3]);\n    free(p);\n    return 0;\n}\n",
+      "options": ["0 7 0", "Rubbish 7 rubbish", "0 0 0", "7 7 7"],
+      "answer": 0,
+      "option_notes": [
+        "calloc zeroes everything it hands back, so every element starts at 0. Only p[2] is then set to 7.",
+        "That would be malloc, which does NOT initialise the memory it returns.",
+        "p[2] is assigned 7 on the line before the printf.",
+        "Only the one element that was assigned changes."
+      ],
+      "explanation": "calloc(n, size) allocates n items and zeroes them; malloc(bytes) leaves the memory holding whatever was there before."
+    },
+
+    {
+      "id": "m51", "type": "output", "difficulty": "Hard", "topic": "Dynamic memory", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void)\n{\n    int *p = malloc(2 * sizeof(int));\n    p[0] = 1;\n    p[1] = 2;\n    int *q = realloc(p, 4 * sizeof(int));\n    if (q == NULL) {\n        free(p);\n        return 1;\n    }\n    q[2] = 3;\n    printf(\"%d %d %d\\n\", q[0], q[1], q[2]);\n    free(q);\n    return 0;\n}\n",
+      "options": ["1 2 3", "0 0 3", "Rubbish rubbish 3", "It crashes"],
+      "answer": 0,
+      "option_notes": [
+        "realloc keeps the existing contents, copying them to a new place if it has to move the block. The first two values survive, and q[2] is then set to 3.",
+        "realloc does not zero anything, but it does preserve what was already there.",
+        "The first two elements were written before the realloc and are preserved by it.",
+        "This is the correct realloc pattern: the result goes into a new pointer, so nothing is lost if it returns NULL."
+      ],
+      "explanation": "realloc preserves the old contents up to the smaller of the two sizes, and any NEW space it adds is uninitialised. Always catch its result in a separate pointer."
+    },
+
+    {
+      "id": "m52", "type": "output", "difficulty": "Medium", "topic": "File I/O", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    FILE *f = fopen(\"no_such_file_here.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"could not open\\n\");\n        return 0;\n    }\n    printf(\"opened\\n\");\n    fclose(f);\n    return 0;\n}\n",
+      "options": ["could not open", "opened", "Nothing is printed", "It crashes"],
+      "answer": 0,
+      "option_notes": [
+        "Mode \"r\" does not create a file. When the file is not there fopen returns NULL, so the check fires.",
+        "\"w\" or \"a\" would create the file, but \"r\" does not.",
+        "The NULL branch prints a message before returning.",
+        "It does not crash, precisely because the NULL check is there. Using f without checking is what would crash."
+      ],
+      "explanation": "Always check fopen for NULL. \"r\" opens an existing file only; \"w\" creates or empties; \"a\" creates or appends."
+    },
+
+    {
+      "id": "m53", "type": "output", "difficulty": "Medium", "topic": "Increment and decrement", "verify": true,
+      "question": "All variables are int. What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 1;\n    printf(\"%d \", i++ - 1);\n    printf(\"%d\\n\", i);\n    return 0;\n}\n",
+      "options": ["0 2", "0 1", "1 2", "1 1"],
+      "answer": 0,
+      "option_notes": [
+        "i++ yields the old value 1, so 1 - 1 is 0. The increment still happens, so the second printf sees 2.",
+        "The increment does take effect, so i is 2 by the second printf.",
+        "i++ hands back 1, and 1 - 1 is 0, not 1.",
+        "Both parts are wrong: the expression is 0 and i ends at 2."
+      ],
+      "explanation": "The two printf calls are separate statements, so the increment is definitely complete before the second one runs."
+    },
+
+    {
+      "id": "m54", "type": "output", "difficulty": "Easy", "topic": "Operators", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int a = 5, b = 2;\n    printf(\"%d %d\\n\", a > b ? a : b, a > b ? b : a);\n    return 0;\n}\n",
+      "options": ["5 2", "2 5", "1 0", "5 5"],
+      "answer": 0,
+      "option_notes": [
+        "a > b is true, so the first conditional yields a (5) and the second yields b (2). The pair is the larger then the smaller.",
+        "The condition is the same in both, so the first expression gives a and the second gives b.",
+        "A conditional expression yields one of its two branches, not the truth value of the test.",
+        "The two expressions pick different branches, so the values differ."
+      ],
+      "explanation": "cond ? x : y is an expression, not a statement. It evaluates the condition and yields exactly one of the two branches."
+    },
+
+    {
+      "id": "m55", "type": "output", "difficulty": "Medium", "topic": "Loops", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int count = 0;\n    for (int i = 0; i < 3; i++) {\n        for (int j = 0; j < 4; j++) {\n            if (j == 2) {\n                break;\n            }\n            count++;\n        }\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}\n",
+      "options": ["6", "12", "3", "8"],
+      "answer": 0,
+      "option_notes": [
+        "break leaves only the INNER loop. Each pass of the inner loop counts j = 0 and j = 1, then breaks at j = 2, so 2 per outer pass, and 3 * 2 = 6.",
+        "12 would be the count with no break at all.",
+        "The inner loop increments count twice per outer pass, not once.",
+        "8 does not match any reading of this loop."
+      ],
+      "explanation": "break escapes only the innermost loop or switch it sits in. To leave both you need a flag, a goto, or to put the loops in a function and return."
+    },
+
+    {
+      "id": "m56", "type": "output", "difficulty": "Hard", "topic": "Arrays and pointers", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    char s[] = \"abcdef\";\n    char *p = s;\n    while (*p != '\\0') {\n        p++;\n    }\n    printf(\"%ld\\n\", (long)(p - s));\n    return 0;\n}\n",
+      "options": ["6", "7", "5", "0"],
+      "answer": 0,
+      "option_notes": [
+        "The loop stops with p pointing AT the terminator, which is index 6. Subtracting two pointers into the same array gives the number of elements between them, so 6.",
+        "7 would be the size of the array including the terminator, which is sizeof s, not this difference.",
+        "The loop advances past all six letters, so the difference is 6.",
+        "p is advanced by the loop, so it no longer equals s."
+      ],
+      "explanation": "Subtracting two pointers gives a count of ELEMENTS, not bytes. This loop is exactly how strlen is implemented."
+    },
+
+    {
+      "id": "m57", "type": "output", "difficulty": "Medium", "topic": "Strings and string.h", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    char dst[10];\n    strncpy(dst, \"abcdefghij\", 5);\n    dst[5] = '\\0';\n    printf(\"%s %zu\\n\", dst, strlen(dst));\n    return 0;\n}\n",
+      "options": ["abcde 5", "abcdefghij 10", "abcde 10", "abcdefghij 5"],
+      "answer": 0,
+      "option_notes": [
+        "strncpy copies at most 5 characters. Because the source is longer than 5, it does NOT add a terminator, which is why the code writes dst[5] = '\\0' itself. The result is abcde, length 5.",
+        "Only 5 characters are copied, so the whole source does not appear.",
+        "strlen counts up to the terminator that was placed at index 5, giving 5.",
+        "The string shown is only the first 5 characters."
+      ],
+      "explanation": "strncpy does not terminate the destination when the source is at least n characters long. Either terminate it yourself or use snprintf, which always terminates."
+    },
+
+    {
+      "id": "m58", "type": "output", "difficulty": "Hard", "topic": "Strings and string.h", "verify": true,
+      "question": "What does this print?",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    char buf[16];\n    memset(buf, 'x', 5);\n    buf[5] = '\\0';\n    printf(\"%s\\n\", buf);\n\n    int a[4];\n    memset(a, 1, sizeof a);\n    printf(\"%d\\n\", a[0]);\n    return 0;\n}\n",
+      "options": ["xxxxx\n16843009", "xxxxx\n1", "xxxxx\n4", "xxxxx\n0"],
+      "answer": 0,
+      "option_notes": [
+        "memset fills BYTES. Five bytes of 'x' makes a 5-character string. But memset(a, 1, ...) puts the byte 0x01 in all four bytes of each int, giving 0x01010101 = 16843009.",
+        "memset sets bytes, not elements, so you cannot use it to fill an int array with 1.",
+        "4 is the number of elements, not a value memset would store.",
+        "The fill byte is 1, not 0, so the ints are not zero. memset(a, 0, ...) IS the one safe case, because all-zero bytes do mean zero."
+      ],
+      "explanation": "memset works in bytes. It is safe for zeroing and for char arrays, and wrong for filling an int array with any value other than 0."
+    },
+
+    {
+      "id": "m59", "type": "output", "difficulty": "Hard", "topic": "Loops", "verify": false,
+      "question": "What happens when this runs?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i;\n    for (i = 10; i >= 1; i /= 2) {\n        printf(\"%d \", i++);\n    }\n    return 0;\n}\n",
+      "options": [
+        "It never stops, printing 1 over and over",
+        "It prints 10 5 3 2 1 and stops",
+        "It prints 10 5 2 1 and stops",
+        "It prints nothing"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "Follow it: print 10, i becomes 11, then 11/2 = 5. Print 5, i becomes 6, 6/2 = 3. Print 3, i becomes 4, 4/2 = 2. Print 2, i becomes 3, 3/2 = 1. Print 1, i becomes 2, 2/2 = 1. From then on it is stuck at 1 forever.",
+        "The i++ inside the body is what breaks it: it keeps nudging i up so the division can never reach 0.",
+        "The sequence is 10 5 3 2 1 and then 1 forever, not a clean stop.",
+        "The first printf runs immediately, so something is printed."
+      ],
+      "explanation": "Changing the loop variable inside the body as well as in the update is a classic way to build an accidental infinite loop. Once i is 1, i++ makes it 2 and 2/2 brings it straight back to 1."
+    },
+
+    {
+      "id": "m60", "type": "output", "difficulty": "Hard", "topic": "Undefined behaviour", "verify": false,
+      "question": "This program has UNDEFINED BEHAVIOUR. Which statement about it is correct?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int a[5] = {1, 2, 3, 4, 5};\n    int sum = 0;\n    for (int i = 1; i <= 5; i++) {\n        sum += a[i];\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n",
+      "options": [
+        "It reads a[5], which is past the end of the array, so the result is not predictable",
+        "It prints 15, the sum of all the elements",
+        "The compiler refuses to build it",
+        "a[5] is guaranteed to be 0, so it prints 14"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "Valid indexes are 0 to 4. The loop runs i from 1 to 5, so it misses a[0] and reads one element past the end. That is undefined behaviour: it may print anything, or crash.",
+        "15 would need i to run from 0 to 4. This loop skips a[0] and reads a[5] instead.",
+        "C does no bounds checking, so this compiles cleanly. gcc may warn with optimisation on, but it builds.",
+        "Nothing guarantees what is in the memory just past the array. It is not part of the array at all."
+      ],
+      "explanation": "The off-by-one here is the loop bound. For an array of n elements the correct loop is i = 0; i < n; i++. Undefined behaviour means the standard places no requirement on what happens, so a lucky-looking answer proves nothing."
+    },
+
+    {
+      "id": "m61", "type": "output", "difficulty": "Hard", "topic": "Undefined behaviour", "verify": false,
+      "question": "This program has UNDEFINED BEHAVIOUR. Why?",
+      "code": "#include <stdio.h>\n\nint main(void)\n{\n    int i = 5;\n    printf(\"%d\\n\", i++ + i++);\n    return 0;\n}\n",
+      "options": [
+        "i is modified twice between sequence points, so the standard says nothing about the result",
+        "It reliably prints 11",
+        "It reliably prints 10",
+        "++ cannot be applied to a variable twice in one expression; it is a syntax error"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "There is no sequence point between the two i++ operations, so the order in which they take effect is not defined. The whole program's behaviour is undefined, not merely the value.",
+        "It may well print 11 on your compiler, but that is luck, not a rule. Another compiler or another optimisation level may differ.",
+        "Same problem: no result is guaranteed.",
+        "It is perfectly valid syntax. It compiles; it just has no defined meaning."
+      ],
+      "explanation": "Modifying the same object more than once between sequence points is undefined. Write it as two statements. gcc warns about this with -Wall under the name -Wsequence-point."
+    },
+
+    {
+      "id": "m62", "type": "output", "difficulty": "Medium", "topic": "Undefined behaviour", "verify": false,
+      "question": "What is wrong with this function?",
+      "code": "#include <stdio.h>\n\nchar *make_tag(void)\n{\n    char tag[8] = \"TS100\";\n    return tag;\n}\n\nint main(void)\n{\n    printf(\"%s\\n\", make_tag());\n    return 0;\n}\n",
+      "options": [
+        "It returns a pointer to a local array that stops existing when the function returns",
+        "Nothing: it prints TS100 correctly",
+        "tag is too small to hold \"TS100\"",
+        "A function cannot return a char pointer"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "tag lives on the stack and is gone the moment make_tag returns. The returned pointer aims at memory that may already have been reused. gcc -Wall warns: function returns address of local variable.",
+        "It may appear to work, because the memory has not been overwritten yet. That is the most dangerous kind of bug: it works until it does not.",
+        "\"TS100\" is 5 characters plus a terminator, which fits comfortably in 8.",
+        "Returning a char pointer is fine. The problem is WHAT this one points at."
+      ],
+      "explanation": "Never return the address of a local. The fixes are to take a caller-supplied buffer as a parameter, to malloc the memory, or to make the array static."
+    },
+
+    {
+      "id": "m63", "type": "knowledge", "difficulty": "Easy", "topic": "Standard library", "verify": false,
+      "question": "What does scanf return?",
+      "options": [
+        "The number of input items successfully converted and assigned, or EOF if it failed before converting anything",
+        "The value that was read",
+        "0 on success and a non-zero error code on failure",
+        "The number of characters consumed from the input"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "That is why the usual check is if (scanf(\"%d\", &n) != 1). A return of 0 means the input was there but did not match the conversion, for instance letters where a number was expected.",
+        "The value goes into the variable whose address you passed. The return value is a count.",
+        "That convention belongs to functions like fclose. scanf counts successful conversions, so 0 means failure, not success.",
+        "That is roughly what the %n conversion gives you, not the return value."
+      ],
+      "explanation": "Compare scanf's return against the number of conversions you asked for. Ignoring it is how programs end up using uninitialised variables."
+    },
+
+    {
+      "id": "m64", "type": "knowledge", "difficulty": "Easy", "topic": "Standard library", "verify": false,
+      "question": "Why should gets() never be used, and what replaces it?",
+      "options": [
+        "gets() has no way to know the size of your buffer, so any long line overruns it; use fgets(buf, sizeof buf, stdin)",
+        "gets() is slower than fgets(), which is the only reason to prefer fgets()",
+        "gets() stops at spaces, so it cannot read a whole line; fgets() can",
+        "gets() only works on files, not on stdin"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "gets() takes only a pointer and keeps writing until it meets a newline, so a long input line writes past the end of the buffer. It was removed from the language in C11 for exactly this reason.",
+        "Speed is not the issue. Safety is.",
+        "That describes scanf(\"%s\", ...), which does stop at whitespace. gets() reads the whole line; it just cannot do so safely.",
+        "gets() read from stdin. That is not the problem with it."
+      ],
+      "explanation": "fgets takes the buffer size, so it cannot overrun. Note that it KEEPS the newline, which you usually want to strip."
+    },
+
+    {
+      "id": "m65", "type": "knowledge", "difficulty": "Medium", "topic": "Strings and string.h", "verify": false,
+      "question": "How do strcpy and strncpy differ?",
+      "options": [
+        "strcpy copies until the terminator with no limit; strncpy copies at most n bytes and does NOT terminate the result if the source is n or more characters long",
+        "They are identical apart from the argument order",
+        "strncpy always terminates the destination, which makes it the safe choice in every case",
+        "strncpy copies exactly n characters starting at offset n"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "That missing terminator is the trap. strncpy also PADS with extra zero bytes when the source is shorter than n, which can be slow for a large n.",
+        "They behave differently: one has a length limit and one does not.",
+        "The opposite: strncpy is the one that may leave the destination unterminated. snprintf always terminates and is usually the better choice.",
+        "n is a maximum length, not an offset."
+      ],
+      "explanation": "strncpy was designed for fixed-width records, not for safe string copying. If you use it, terminate the destination yourself."
+    },
+
+    {
+      "id": "m66", "type": "knowledge", "difficulty": "Medium", "topic": "Dynamic memory", "verify": false,
+      "question": "Which statement about malloc, calloc, realloc and free is correct?",
+      "options": [
+        "malloc leaves the memory uninitialised, calloc zeroes it, realloc may move the block and returns NULL on failure, and free(NULL) is harmless",
+        "malloc zeroes the memory it returns, so you can read it straight away",
+        "realloc always extends the block in place, so the old pointer stays valid",
+        "free must never be called with NULL; doing so crashes the program"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "All four facts matter in practice. free(NULL) being a no-op is what lets cleanup code call free unconditionally.",
+        "malloc does NOT initialise. Reading that memory before writing it gives whatever was left there.",
+        "realloc may move the block and copy your data. That is why its result must go into a pointer and the old one must not be used afterwards.",
+        "free(NULL) is explicitly defined to do nothing."
+      ],
+      "explanation": "The pairing to remember: every malloc, calloc or realloc needs exactly one free, and a pointer must not be used after it is freed."
+    },
+
+    {
+      "id": "m67", "type": "knowledge", "difficulty": "Hard", "topic": "Dynamic memory", "verify": false,
+      "question": "Why is p = realloc(p, newsize); considered a bug even though it compiles?",
+      "options": [
+        "If realloc fails it returns NULL, and assigning that to p throws away the only pointer to the original block, which is then leaked and unreachable",
+        "realloc cannot take the same pointer it is assigning to",
+        "realloc never returns NULL, so the pattern is simply pointless",
+        "It is not a bug; it is the recommended way to call realloc"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "On failure the original block is still allocated and still valid, but you have just overwritten the only pointer to it. The safe form is q = realloc(p, n); if (q) p = q;",
+        "Passing and assigning the same pointer is legal C. The problem is only what happens on failure.",
+        "realloc can and does return NULL when it cannot satisfy the request.",
+        "It is a genuine and well-known bug pattern."
+      ],
+      "explanation": "Always realloc into a temporary pointer and only overwrite the original once you know the call succeeded."
+    },
+
+    {
+      "id": "m68", "type": "knowledge", "difficulty": "Medium", "topic": "Standard library", "verify": false,
+      "question": "What must a comparison function passed to qsort return?",
+      "options": [
+        "A negative value if the first item sorts before the second, zero if they are equal, and a positive value if it sorts after",
+        "1 for true and 0 for false",
+        "The difference between the two items, which must always be exact",
+        "The index of the smaller item"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "Only the SIGN matters, not the magnitude. The function's parameters are const void *, so you cast them to the right pointer type before comparing.",
+        "A boolean is not enough: qsort needs to distinguish 'before', 'equal' and 'after', which is three outcomes.",
+        "Returning a - b works for small ints but overflows for large ones. Returning (a > b) - (a < b) is the safe form.",
+        "qsort never asks for an index; it asks how two items relate."
+      ],
+      "explanation": "qsort's comparator takes two const void pointers and returns a sign. The same convention is used by strcmp, which is why strcmp can be wrapped as a comparator."
+    },
+
+    {
+      "id": "m69", "type": "knowledge", "difficulty": "Hard", "topic": "Strings and string.h", "verify": false,
+      "question": "Which statement about strtok is correct?",
+      "options": [
+        "It MODIFIES the string you give it, writing '\\0' over each delimiter, and later calls on the same string pass NULL as the first argument",
+        "It returns a fresh copy of each token, so the original string is untouched",
+        "You pass the original string on every call",
+        "It can safely be used on a string literal such as \"a,b,c\""
+      ],
+      "answer": 0,
+      "option_notes": [
+        "strtok cuts the string up in place and keeps internal state between calls, which is why the follow-up calls pass NULL to mean 'the same string as before'.",
+        "It returns pointers INTO your string, not copies, and the string is chopped up as it goes.",
+        "Passing the original string again restarts the scan from the beginning, which is almost never what you want.",
+        "String literals must not be modified. Passing one to strtok is undefined behaviour; copy it into a char array first."
+      ],
+      "explanation": "strtok is destructive and keeps hidden state. Copy the text first if you still need the original, and never pass it a literal."
+    },
+
+    {
+      "id": "m70", "type": "knowledge", "difficulty": "Easy", "topic": "File I/O", "verify": false,
+      "question": "What do the fopen modes \"r\", \"w\" and \"a\" do?",
+      "options": [
+        "\"r\" opens an existing file for reading and fails if it is missing; \"w\" creates it or empties an existing one; \"a\" creates it or writes at the end of an existing one",
+        "All three create the file if it does not exist",
+        "\"w\" appends to the end of the file and \"a\" overwrites from the start",
+        "\"r\" creates an empty file when the file is missing"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "The one to be careful with is \"w\": opening an existing file with it destroys the contents immediately, before you have written anything.",
+        "\"r\" does not create anything. It returns NULL when the file is not there.",
+        "They are the other way round: \"a\" appends and \"w\" truncates.",
+        "\"r\" fails rather than creating. Use \"w\" or \"a\" when the file may not exist."
+      ],
+      "explanation": "Add + for reading and writing (\"r+\", \"w+\", \"a+\") and b for binary mode, which matters on Windows because text mode translates line endings."
+    },
+
+    {
+      "id": "m71", "type": "knowledge", "difficulty": "Medium", "topic": "File I/O", "verify": false,
+      "question": "Why is while (!feof(f)) a bad way to drive a read loop?",
+      "options": [
+        "feof only becomes true AFTER a read has already failed, so the loop body runs one extra time on data that was never read",
+        "feof is not declared in stdio.h",
+        "feof closes the file as a side effect",
+        "feof is only valid for binary files"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "The end-of-file flag is set by a failed read, not predicted before one. The fix is to test the READ itself: while (fscanf(f, \"%d\", &x) == 1) or while (fgets(...) != NULL).",
+        "It is declared in stdio.h along with the rest of the file functions.",
+        "feof only reports a flag; it changes nothing.",
+        "It works for text and binary files alike."
+      ],
+      "explanation": "Make the read itself the loop condition. feof is for telling apart end-of-file from a read error AFTER the loop has stopped."
+    },
+
+    {
+      "id": "m72", "type": "knowledge", "difficulty": "Medium", "topic": "printf and scanf", "verify": false,
+      "question": "Which conversions are correct for a double?",
+      "options": [
+        "%lf in scanf and %f in printf (%lf is also accepted by printf in C99 and later)",
+        "%f in scanf and %lf in printf",
+        "%d in both",
+        "%g only, since %f cannot handle a double"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "scanf needs to know the size of what it is writing into, so a double needs %lf there. printf receives every float promoted to double, so %f covers both.",
+        "The wrong way round. Using %f in scanf with a double* writes only 4 bytes into an 8-byte variable and corrupts the rest.",
+        "%d is for int. Passing a double to it is a mismatch with undefined behaviour, and -Wall warns about it.",
+        "%f handles doubles perfectly well. %g simply chooses between fixed and exponential form."
+      ],
+      "explanation": "The asymmetry trips everyone: scanf(\"%lf\", &d) but printf(\"%f\", d). Turn on -Wall and gcc checks your format strings against the arguments."
+    },
+
+    {
+      "id": "m73", "type": "knowledge", "difficulty": "Medium", "topic": "Pointers", "verify": false,
+      "question": "What is the difference between const char *p and char * const p?",
+      "options": [
+        "const char *p: the characters cannot be changed through p, but p may be pointed elsewhere. char * const p: p itself cannot be changed, but the characters can",
+        "They mean exactly the same thing",
+        "const char *p means p can never be NULL",
+        "char * const p makes the string read-only at run time"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "Read the declaration from the name outwards. The rule of thumb: whatever the const sits to the left of is what is constant, except that a const at the very start applies to the type.",
+        "They constrain different things: one the pointed-to data, the other the pointer.",
+        "const says nothing about NULL.",
+        "const is checked by the compiler. It does not change the memory's protection at run time."
+      ],
+      "explanation": "const char * is the one you see most: it promises a function will not modify the string you hand it, which is why strlen takes const char *."
+    },
+
+    {
+      "id": "m74", "type": "knowledge", "difficulty": "Easy", "topic": "Pointers", "verify": false,
+      "question": "Why must a function that takes an array also be given its length?",
+      "options": [
+        "The array decays to a pointer when passed, so sizeof inside the function gives the size of a pointer and the element count is lost",
+        "Because C arrays do not store their own elements contiguously",
+        "Because the length is needed to free the array afterwards",
+        "It does not: sizeof works normally inside the function"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "void f(int a[]) and void f(int *a) declare exactly the same thing. The function receives only an address, with nothing attached to say how many elements follow.",
+        "C arrays ARE contiguous. That is why pointer arithmetic over them works.",
+        "An array passed in this way is not freed by the function, and arrays declared normally are not freed at all.",
+        "sizeof on the parameter gives the pointer size, typically 8, not the array size."
+      ],
+      "explanation": "This is why nearly every C library function that takes a buffer also takes a size. The information simply is not there otherwise."
+    },
+
+    {
+      "id": "m75", "type": "knowledge", "difficulty": "Medium", "topic": "Functions", "verify": false,
+      "question": "What does static mean on a function defined at file scope?",
+      "options": [
+        "The function is only visible inside that source file, so another file cannot call it or clash with the same name",
+        "The function keeps its local variables between calls",
+        "The function can only be called once",
+        "The function is evaluated at compile time"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "static at file scope limits linkage. It is how you keep helper functions private to one .c file, which stops name clashes at link time.",
+        "That is static on a LOCAL variable, which is a different use of the same keyword.",
+        "Nothing about static limits how often a function is called.",
+        "C has no compile-time evaluation of functions in that sense; that is closer to constexpr in C++."
+      ],
+      "explanation": "static has two unrelated jobs: on a local variable it extends the lifetime, and at file scope it restricts visibility."
+    },
+
+    {
+      "id": "m76", "type": "knowledge", "difficulty": "Easy", "topic": "Standard library", "verify": false,
+      "question": "What does strlen return, and what does it count?",
+      "options": [
+        "A size_t giving the number of characters before the terminating '\\0', which is not itself counted",
+        "An int giving the number of bytes the array occupies, terminator included",
+        "A size_t giving the capacity of the buffer",
+        "An int giving the number of words in the string"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "Because it returns size_t, the matching printf conversion is %zu. It walks the string looking for the terminator, so it is not a free operation inside a loop condition.",
+        "The terminator is not counted, and the return type is size_t, not int.",
+        "strlen has no idea how big your buffer is. It only knows where the '\\0' is.",
+        "It counts characters, not words."
+      ],
+      "explanation": "strlen(\"hello\") is 5 while sizeof(\"hello\") is 6. Avoid calling strlen in a loop condition: it rescans the string every time."
+    },
+
+    {
+      "id": "m77", "type": "knowledge", "difficulty": "Hard", "topic": "Standard library", "verify": false,
+      "question": "A program uses sqrt() from math.h and fails to build with 'undefined reference to sqrt'. What is wrong?",
+      "options": [
+        "The maths library is not being linked; on Linux and MinGW you add -lm to the gcc command",
+        "math.h was not included",
+        "sqrt does not exist in C; you must write your own",
+        "sqrt needs a double argument and was given an int"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "'undefined reference' comes from the LINKER, not the compiler. The header told the compiler what sqrt looks like; the linker still has to be told where the code lives.",
+        "A missing header gives a compiler warning about an implicit declaration, with a different message.",
+        "sqrt is a standard function declared in math.h.",
+        "An int argument would be converted to double automatically and would not cause a link error."
+      ],
+      "explanation": "Compiler errors and linker errors are different stages. 'undefined reference' always means the definition was never found, usually a missing -l option or a function you declared but never wrote."
+    },
+
+    {
+      "id": "m78", "type": "knowledge", "difficulty": "Medium", "topic": "Standard library", "verify": false,
+      "question": "Which header declares malloc, and which declares strlen?",
+      "options": [
+        "stdlib.h for malloc, string.h for strlen",
+        "stdio.h for both",
+        "memory.h for malloc, strings.h for strlen",
+        "stdlib.h for both"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "stdlib.h also has calloc, realloc, free, atoi, rand and exit. string.h has strlen, strcpy, strcmp, strcat, memset and memcpy.",
+        "stdio.h is for input and output: printf, scanf, fopen, fgets.",
+        "memory.h and strings.h are non-standard older names. The standard headers are stdlib.h and string.h.",
+        "strlen is in string.h, not stdlib.h."
+      ],
+      "explanation": "Worth memorising: stdio.h input and output, stdlib.h memory and conversions, string.h text, math.h maths, ctype.h character tests."
+    },
+
+    {
+      "id": "m79", "type": "knowledge", "difficulty": "Easy", "topic": "Strings and string.h", "verify": false,
+      "question": "After fgets(buf, sizeof buf, stdin) reads a complete line, what is in buf?",
+      "options": [
+        "The characters typed, then the '\\n' from pressing Enter, then '\\0'",
+        "The characters typed and then '\\0', with the newline discarded",
+        "The characters typed, with no terminator added",
+        "Only the first word typed"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "fgets keeps the newline, which is how you can tell a complete line from one truncated because the buffer was too small. The usual fix is buf[strcspn(buf, \"\\n\")] = '\\0';",
+        "The newline is kept, not discarded. This is the single most common surprise with fgets.",
+        "fgets always terminates what it stores.",
+        "fgets reads a whole line including spaces. scanf(\"%s\") is the one that stops at the first space."
+      ],
+      "explanation": "Strip the newline before comparing or printing, or your output gets an extra blank line and strcmp never matches."
+    },
+
+    {
+      "id": "m80", "type": "knowledge", "difficulty": "Medium", "topic": "Data types and sizeof", "verify": false,
+      "question": "What is the value of an uninitialised local variable such as int x; inside a function?",
+      "options": [
+        "Indeterminate: it holds whatever was in that memory, and reading it before assigning is undefined behaviour",
+        "Always 0",
+        "Always -1",
+        "The compiler refuses to build the program"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "Locals live on the stack and are not cleared. gcc -Wall usually warns with 'may be used uninitialised', which is a warning well worth treating as an error.",
+        "Only variables at file scope, and static locals, are zeroed before the program starts. Ordinary locals are not.",
+        "There is no guaranteed value at all.",
+        "It compiles. You get a warning at most, which is exactly why -Wall matters."
+      ],
+      "explanation": "Globals and statics start at zero; ordinary locals start as rubbish. Initialise at the point of declaration and the question never arises."
+    },
+
+    {
+      "id": "m81", "type": "knowledge", "difficulty": "Medium", "topic": "Operators", "verify": false,
+      "question": "What is the difference between = and == , and why does if (x = 5) compile?",
+      "options": [
+        "= assigns and == compares. x = 5 is an expression whose value is 5, which is non-zero and therefore true, so the if always runs",
+        "They are interchangeable in a condition",
+        "if (x = 5) is a syntax error that gcc rejects",
+        "= compares and == assigns"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "This is why gcc warns 'suggest parentheses around assignment used as truth value', and why some people write if (5 == x) so a slip becomes a compile error.",
+        "They do completely different things: one stores, one tests.",
+        "It is valid C, which is the whole problem. It is a warning, not an error.",
+        "The other way round: = assigns, == compares."
+      ],
+      "explanation": "An assignment is an expression whose value is what was stored. Take gcc's parentheses warning seriously; it is almost always a real bug."
+    },
+
+    {
+      "id": "m82", "type": "knowledge", "difficulty": "Hard", "topic": "Functions", "verify": false,
+      "question": "What is the practical difference between a compiler error and a linker error in C?",
+      "options": [
+        "The compiler checks one source file's syntax and types; the linker joins the compiled pieces and reports 'undefined reference' when a function was declared but never defined anywhere",
+        "They are the same thing with different wording",
+        "Linker errors only happen in C++",
+        "A linker error means the source file has a syntax mistake"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "A prototype satisfies the compiler. If you never write the body, nothing complains until the linker goes looking for the code and cannot find it.",
+        "They happen at different stages and mean different things.",
+        "They are just as common in C, for instance when -lm is left off.",
+        "Syntax mistakes are caught by the compiler, long before the linker runs."
+      ],
+      "explanation": "This is exactly what Lab 6 Task 1 shows: with only the three prototypes written, the file compiles fine and the build still fails with 'undefined reference'."
+    },
+
+    {
+      "id": "m83", "type": "knowledge", "difficulty": "Easy", "topic": "Data types and sizeof", "verify": false,
+      "question": "What does #define MAX 100 do, and how does it differ from const int MAX = 100;?",
+      "options": [
+        "#define is a textual substitution done by the preprocessor before compiling, with no type and no storage; const int is a real typed variable the compiler knows about",
+        "They are identical in every way",
+        "#define creates a variable that can be changed at run time",
+        "const int cannot be used as an array size in any version of C"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "Because #define is pure text, it can be used as an array size anywhere, and it also explains why a macro needs brackets: #define SQ(x) x*x breaks on SQ(1+2).",
+        "They differ in type checking, in scope and in whether the debugger can see them.",
+        "A #define constant does not exist at run time at all; the text is replaced before compilation.",
+        "A const int can size a variable-length array in C99, but not an array at file scope or a static one, which is why #define is still common."
+      ],
+      "explanation": "Prefer const where it works, since it is typed and scoped, but #define remains the usual choice for array sizes and for conditional compilation."
+    },
+
+    {
+      "id": "m84", "type": "knowledge", "difficulty": "Hard", "topic": "Standard library", "verify": false,
+      "question": "Which of these is the safest way to build a string from parts into char buf[32]?",
+      "options": [
+        "snprintf(buf, sizeof buf, \"%s-%s\", a, b), which never writes past the buffer and always terminates",
+        "strcpy(buf, a); strcat(buf, \"-\"); strcat(buf, b);",
+        "sprintf(buf, \"%s-%s\", a, b)",
+        "strncpy(buf, a, 32); strncat(buf, b, 32);"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "snprintf takes the buffer size, truncates rather than overflowing, and always writes a terminator. It also returns the length the result WOULD have had, so you can detect truncation.",
+        "This works only if you have already checked that a and b fit. Neither strcpy nor strcat knows the destination size.",
+        "sprintf has no size limit at all; it is the classic buffer-overflow function.",
+        "The size argument to strncat is the number of characters to ADD, not the buffer size, so passing 32 here can still overflow."
+      ],
+      "explanation": "Reach for snprintf whenever you are assembling text into a fixed buffer. It is the one function in this family that is hard to misuse."
+    },
+
+    {
+      "id": "m85", "type": "knowledge", "difficulty": "Medium", "topic": "Standard library", "verify": false,
+      "question": "What does the ctype.h function isdigit(c) do, and what should you pass it?",
+      "options": [
+        "It reports whether c is one of '0' to '9'; pass the character as an unsigned char value or EOF, not a plain signed char",
+        "It converts a character to the digit it represents",
+        "It reports whether a whole string is numeric",
+        "It only works on values from getchar()"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "The ctype functions take an int that must be representable as unsigned char or be EOF. Passing a negative char is undefined, which is why you often see isdigit((unsigned char)c).",
+        "That is the job of c - '0', which turns the character '7' into the number 7.",
+        "It tests one character. Checking a whole string means looping.",
+        "It works on any suitable character value, wherever it came from."
+      ],
+      "explanation": "ctype.h gives you isdigit, isalpha, isspace, isupper, toupper and tolower. The cast to unsigned char is the detail that catches people out."
+    },
+
+    {
+      "id": "m86", "type": "knowledge", "difficulty": "Hard", "topic": "Standard library", "verify": false,
+      "question": "After scanf(\"%d\", &n), a following fgets reads an empty line. Why?",
+      "options": [
+        "scanf stops at the newline and leaves it in the input buffer, so fgets immediately reads that leftover newline as a whole line",
+        "fgets cannot be used after scanf at all",
+        "scanf consumed the entire rest of the input",
+        "n was not read correctly, so fgets failed too"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "%d skips leading whitespace and stops as soon as the number ends. The Enter you pressed is still sitting there waiting for the next read.",
+        "They can be mixed; you just have to deal with the leftover newline.",
+        "%d reads only the number, nothing more.",
+        "n is read perfectly well. The problem is what was left behind."
+      ],
+      "explanation": "Clear the rest of the line first: while ((c = getchar()) != '\\n' && c != EOF) ; Mixing scanf and fgets without doing this is a classic source of confusion."
+    },
+
+    {
+      "id": "m87", "type": "knowledge", "difficulty": "Easy", "topic": "Loops", "verify": false,
+      "question": "What is the difference between break and continue inside a loop?",
+      "options": [
+        "break leaves the loop entirely; continue skips the rest of this iteration and goes on to the next one",
+        "break leaves the current iteration; continue leaves the loop",
+        "They are the same, but break also works in a switch",
+        "continue restarts the loop from the very beginning, resetting the counter"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "In a for loop, continue still runs the update part (the i++), which is a detail worth remembering. In a while loop it does not, so an update inside the body can be skipped and cause an infinite loop.",
+        "The two are the other way round.",
+        "They do different things. break does also work in a switch, but that is not the difference.",
+        "continue does not reset anything; it just jumps to the next iteration."
+      ],
+      "explanation": "break exits, continue skips ahead. Be careful with continue in a while loop whose counter is incremented at the bottom of the body."
+    },
+
+    {
+      "id": "m88", "type": "knowledge", "difficulty": "Medium", "topic": "Structs", "verify": false,
+      "question": "When do you use the dot operator and when do you use the arrow?",
+      "options": [
+        "Dot when you have the struct itself; arrow when you have a pointer to it. p->x is exactly (*p).x",
+        "Dot for reading a field and arrow for writing one",
+        "Arrow only works on structs allocated with malloc",
+        "They are interchangeable; the compiler works out which you meant"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "The arrow exists purely because (*p).x is awkward to type and easy to get wrong: *p.x would parse as *(p.x), which is not what you want.",
+        "Both operators read and write equally well.",
+        "Where the struct came from is irrelevant. What matters is whether you hold the struct or its address.",
+        "The compiler rejects a dot on a pointer and an arrow on a non-pointer."
+      ],
+      "explanation": "If you find yourself writing (*p).field, use p->field instead. And remember that *p.field is a different, usually wrong, expression."
+    },
+
+    {
+      "id": "m89", "type": "knowledge", "difficulty": "Hard", "topic": "Pointers", "verify": false,
+      "question": "What is a dangling pointer?",
+      "options": [
+        "A pointer that still holds an address whose memory has been freed or has gone out of scope, so using it is undefined behaviour",
+        "A pointer that was never given a value",
+        "A pointer set to NULL",
+        "A pointer to a pointer"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "It looks like a perfectly good pointer and may even appear to work for a while, which is what makes it so dangerous. Setting a pointer to NULL straight after free() turns a silent corruption into an immediate, obvious crash.",
+        "That is an uninitialised, or wild, pointer. Related, but the memory was never valid in the first place.",
+        "A NULL pointer is well defined and easy to test for. That is the opposite of the problem.",
+        "That is just int **p, which is perfectly normal."
+      ],
+      "explanation": "Both returning the address of a local and using memory after free() produce dangling pointers. free(p); p = NULL; is a cheap habit that catches the second case."
+    },
+
+    {
+      "id": "m90", "type": "knowledge", "difficulty": "Medium", "topic": "Standard library", "verify": false,
+      "question": "What does the gcc option -Wall do, and should warnings be ignored?",
+      "options": [
+        "It turns on a broad set of warnings about likely mistakes; a warning means the code compiled but is probably wrong, so they should be read and fixed",
+        "It turns every warning into an error, so the build stops",
+        "It shows all compiler options",
+        "It only affects how fast the program runs"
+      ],
+      "answer": 0,
+      "option_notes": [
+        "Despite the name, -Wall is not every warning; -Wextra adds more, which is why the labs use both. -Werror is the separate option that turns warnings into errors.",
+        "That is -Werror, a different option.",
+        "That is --help.",
+        "Warnings are about correctness, not speed. Optimisation is -O1, -O2 and so on."
+      ],
+      "explanation": "Format mismatches, unused variables, uninitialised values and missing returns are all caught by -Wall -Wextra. In an exam, a warning usually points straight at the mark you are about to lose."
+    }
+
+  ]
+}

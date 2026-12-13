@@ -1,0 +1,672 @@
+{
+  "section": "c-programming",
+  "title": "Predict the output",
+  "intro": "Short fragments in the style of your three quiz papers. Read the code, work out exactly what it prints, type your answer, then compare against the step-by-step trace.",
+  "tracing": [
+    {
+      "id": "t01", "difficulty": "Easy", "topic": "Compound assignment",
+      "preamble": "All variables are int.",
+      "snippet": "i = 7; j = 8; i *= j + 1;\nprintf(\"%d %d\", i, j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\ni = 7; j = 8; i *= j + 1;\nprintf(\"%d %d\", i, j);\nreturn 0; }\n",
+      "expected": "63 8",
+      "trace": [
+        { "step": "i = 7; j = 8;", "vars": "i = 7, j = 8", "out": "" },
+        { "step": "j + 1 is worked out first", "vars": "right-hand side = 9", "out": "" },
+        { "step": "i *= 9", "vars": "i = 7 * 9 = 63", "out": "" },
+        { "step": "printf", "vars": "j was never changed", "out": "63 8" }
+      ],
+      "explanation": "a *= b means a = a * (b), with the WHOLE right-hand side worked out first. It is not a = a * b + 1."
+    },
+    {
+      "id": "t02", "difficulty": "Medium", "topic": "Compound assignment",
+      "preamble": "All variables are int.",
+      "snippet": "i = j = k = 1;\ni += j += k;\nprintf(\"%d %d %d\", i, j, k);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j, k;\ni = j = k = 1;\ni += j += k;\nprintf(\"%d %d %d\", i, j, k);\nreturn 0; }\n",
+      "expected": "3 2 1",
+      "trace": [
+        { "step": "i = j = k = 1", "vars": "i = 1, j = 1, k = 1", "out": "" },
+        { "step": "assignment groups RIGHT to LEFT, so j += k runs first", "vars": "j = 1 + 1 = 2", "out": "" },
+        { "step": "that expression's value is the new j, 2", "vars": "so the next step is i += 2", "out": "" },
+        { "step": "i += 2", "vars": "i = 1 + 2 = 3", "out": "" },
+        { "step": "printf", "vars": "k untouched", "out": "3 2 1" }
+      ],
+      "explanation": "Assignments group right to left, and an assignment is an expression whose value is what was just stored."
+    },
+    {
+      "id": "t03", "difficulty": "Medium", "topic": "Compound assignment",
+      "preamble": "All variables are int.",
+      "snippet": "i = 1; j = 2; k = 3;\ni -= j -= k;\nprintf(\"%d %d %d\", i, j, k);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j, k;\ni = 1; j = 2; k = 3;\ni -= j -= k;\nprintf(\"%d %d %d\", i, j, k);\nreturn 0; }\n",
+      "expected": "2 -1 3",
+      "trace": [
+        { "step": "start", "vars": "i = 1, j = 2, k = 3", "out": "" },
+        { "step": "right to left: j -= k", "vars": "j = 2 - 3 = -1", "out": "" },
+        { "step": "the value handed left is -1", "vars": "so i -= -1", "out": "" },
+        { "step": "subtracting a negative ADDS", "vars": "i = 1 + 1 = 2", "out": "" },
+        { "step": "printf", "vars": "", "out": "2 -1 3" }
+      ],
+      "explanation": "The trap is the double negative: i -= (-1) is i + 1, not i - 3."
+    },
+    {
+      "id": "t04", "difficulty": "Easy", "topic": "Compound assignment",
+      "preamble": "All variables are int.",
+      "snippet": "i = 2; j = 1; k = 0;\ni *= j *= k;\nprintf(\"%d %d %d\", i, j, k);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j, k;\ni = 2; j = 1; k = 0;\ni *= j *= k;\nprintf(\"%d %d %d\", i, j, k);\nreturn 0; }\n",
+      "expected": "0 0 0",
+      "trace": [
+        { "step": "start", "vars": "i = 2, j = 1, k = 0", "out": "" },
+        { "step": "j *= k runs first", "vars": "j = 1 * 0 = 0", "out": "" },
+        { "step": "i *= 0", "vars": "i = 2 * 0 = 0", "out": "" },
+        { "step": "printf", "vars": "k was already 0", "out": "0 0 0" }
+      ],
+      "explanation": "One zero on the right of a chain of multiplications wipes out everything to its left."
+    },
+    {
+      "id": "t05", "difficulty": "Easy", "topic": "Compound assignment",
+      "preamble": "All variables are int.",
+      "snippet": "i = 6;\nj = i += i;\nprintf(\"%d %d\", i, j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\ni = 6;\nj = i += i;\nprintf(\"%d %d\", i, j);\nreturn 0; }\n",
+      "expected": "12 12",
+      "trace": [
+        { "step": "i = 6", "vars": "i = 6", "out": "" },
+        { "step": "i += i", "vars": "i = 6 + 6 = 12", "out": "" },
+        { "step": "j takes the value of that assignment", "vars": "j = 12", "out": "" },
+        { "step": "printf", "vars": "", "out": "12 12" }
+      ],
+      "explanation": "j gets the value AFTER the += has happened, because the inner assignment completes first."
+    },
+    {
+      "id": "t06", "difficulty": "Easy", "topic": "Compound assignment",
+      "preamble": "All variables are int.",
+      "snippet": "i = 5;\nj = (i -= 2) + 1;\nprintf(\"%d %d\", i, j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\ni = 5;\nj = (i -= 2) + 1;\nprintf(\"%d %d\", i, j);\nreturn 0; }\n",
+      "expected": "3 4",
+      "trace": [
+        { "step": "i = 5", "vars": "i = 5", "out": "" },
+        { "step": "(i -= 2)", "vars": "i = 3, and the bracket's value is 3", "out": "" },
+        { "step": "3 + 1", "vars": "j = 4", "out": "" },
+        { "step": "printf", "vars": "", "out": "3 4" }
+      ],
+      "explanation": "An assignment in brackets still changes the variable AND yields the stored value for the rest of the expression."
+    },
+    {
+      "id": "t07", "difficulty": "Hard", "topic": "Data types",
+      "preamble": "All variables are int.",
+      "snippet": "i = 7;\nj = 6 + (i = 2.5);\nprintf(\"%d %d\", i, j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\ni = 7;\nj = 6 + (i = 2.5);\nprintf(\"%d %d\", i, j);\nreturn 0; }\n",
+      "expected": "2 8",
+      "trace": [
+        { "step": "i = 2.5", "vars": "i is an int, so 2.5 is TRUNCATED to 2", "out": "" },
+        { "step": "the bracket's value is the value actually stored", "vars": "that is 2, not 2.5", "out": "" },
+        { "step": "6 + 2", "vars": "j = 8", "out": "" },
+        { "step": "printf", "vars": "", "out": "2 8" }
+      ],
+      "explanation": "Assigning a double to an int truncates towards zero, and the assignment expression yields the TRUNCATED value, so the .5 is gone before the addition."
+    },
+    {
+      "id": "t08", "difficulty": "Medium", "topic": "Compound assignment",
+      "preamble": "All variables are int.",
+      "snippet": "i = 2; j = 8;\nj = (i = 6) + (j = 3);\nprintf(\"%d %d\", i, j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\ni = 2; j = 8;\nj = (i = 6) + (j = 3);\nprintf(\"%d %d\", i, j);\nreturn 0; }\n",
+      "expected": "6 9",
+      "caution": "This one is UNDEFINED BEHAVIOUR. j is modified twice (by j = 3 and by the outer assignment) with no sequence point between them, so the C standard promises nothing. Your quiz's answer key says 6 9 and MinGW does print 6 9, so learn that answer for the exam - but know that no compiler is obliged to produce it. gcc -Wall says: warning: operation on 'j' may be undefined [-Wsequence-point].",
+      "trace": [
+        { "step": "(i = 6)", "vars": "i = 6, bracket yields 6", "out": "" },
+        { "step": "(j = 3)", "vars": "j = 3, bracket yields 3", "out": "" },
+        { "step": "6 + 3", "vars": "that sum is then assigned to j", "out": "" },
+        { "step": "j = 9", "vars": "the earlier j = 3 is overwritten", "out": "" },
+        { "step": "printf", "vars": "on this compiler", "out": "6 9" }
+      ],
+      "explanation": "The intended reading is that j is assigned twice and the outer assignment wins. Strictly, though, writing to the same variable twice in one expression without a sequence point is undefined, so treat 6 9 as 'what this compiler does', not as a rule."
+    },
+    {
+      "id": "t09", "difficulty": "Easy", "topic": "Increment and decrement",
+      "preamble": "All variables are int.",
+      "snippet": "i = 1;\nprintf(\"%d \", i++ - 1);\nprintf(\"%d\", i);",
+      "code": "#include <stdio.h>\nint main(void){ int i;\ni = 1;\nprintf(\"%d \", i++ - 1);\nprintf(\"%d\", i);\nreturn 0; }\n",
+      "expected": "0 2",
+      "trace": [
+        { "step": "i = 1", "vars": "i = 1", "out": "" },
+        { "step": "i++ yields the OLD value", "vars": "yields 1, then i becomes 2", "out": "" },
+        { "step": "1 - 1", "vars": "", "out": "0 " },
+        { "step": "second printf", "vars": "i is now 2", "out": "0 2" }
+      ],
+      "explanation": "Postfix ++ hands back the old value but still leaves the variable incremented for the next statement."
+    },
+    {
+      "id": "t10", "difficulty": "Medium", "topic": "Increment and decrement",
+      "preamble": "All variables are int.",
+      "snippet": "i = 10; j = 5;\nprintf(\"%d \", i++ - ++j);\nprintf(\"%d %d\", i, j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\ni = 10; j = 5;\nprintf(\"%d \", i++ - ++j);\nprintf(\"%d %d\", i, j);\nreturn 0; }\n",
+      "expected": "4 11 6",
+      "trace": [
+        { "step": "i++", "vars": "yields 10, i becomes 11", "out": "" },
+        { "step": "++j", "vars": "j becomes 6 FIRST, yields 6", "out": "" },
+        { "step": "10 - 6", "vars": "", "out": "4 " },
+        { "step": "second printf", "vars": "i = 11, j = 6", "out": "4 11 6" }
+      ],
+      "explanation": "Postfix uses the old value, prefix uses the new one. Both variables end up incremented either way."
+    },
+    {
+      "id": "t11", "difficulty": "Medium", "topic": "Increment and decrement",
+      "preamble": "All variables are int.",
+      "snippet": "i = 7; j = 8;\nprintf(\"%d \", i++ - --j);\nprintf(\"%d %d\", i, j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\ni = 7; j = 8;\nprintf(\"%d \", i++ - --j);\nprintf(\"%d %d\", i, j);\nreturn 0; }\n",
+      "expected": "0 8 7",
+      "trace": [
+        { "step": "i++", "vars": "yields 7, i becomes 8", "out": "" },
+        { "step": "--j", "vars": "j becomes 7 first, yields 7", "out": "" },
+        { "step": "7 - 7", "vars": "", "out": "0 " },
+        { "step": "second printf", "vars": "i = 8, j = 7", "out": "0 8 7" }
+      ],
+      "explanation": "Both operands change, but only the prefix one has changed before its value is used."
+    },
+    {
+      "id": "t12", "difficulty": "Hard", "topic": "Increment and decrement",
+      "preamble": "All variables are int.",
+      "snippet": "i = 3; j = 4; k = 5;\nprintf(\"%d \", i++ - j++ + --k);\nprintf(\"%d %d %d\", i, j, k);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j, k;\ni = 3; j = 4; k = 5;\nprintf(\"%d \", i++ - j++ + --k);\nprintf(\"%d %d %d\", i, j, k);\nreturn 0; }\n",
+      "expected": "3 4 5 4",
+      "trace": [
+        { "step": "i++", "vars": "yields 3, i becomes 4", "out": "" },
+        { "step": "j++", "vars": "yields 4, j becomes 5", "out": "" },
+        { "step": "--k", "vars": "k becomes 4 first, yields 4", "out": "" },
+        { "step": "3 - 4 + 4", "vars": "left to right: (3-4) = -1, then -1 + 4 = 3", "out": "3 " },
+        { "step": "second printf", "vars": "i = 4, j = 5, k = 4", "out": "3 4 5 4" }
+      ],
+      "explanation": "Three different variables, so there is no undefined behaviour here. Take each operand's value first, then do the arithmetic left to right."
+    },
+    {
+      "id": "t13", "difficulty": "Easy", "topic": "Increment and decrement",
+      "preamble": "All variables are int.",
+      "snippet": "i = 5;\nj = ++i * 3 - 2;\nprintf(\"%d %d\", i, j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\ni = 5;\nj = ++i * 3 - 2;\nprintf(\"%d %d\", i, j);\nreturn 0; }\n",
+      "expected": "6 16",
+      "trace": [
+        { "step": "++i", "vars": "i becomes 6, yields 6", "out": "" },
+        { "step": "6 * 3", "vars": "= 18 (* binds tighter than -)", "out": "" },
+        { "step": "18 - 2", "vars": "j = 16", "out": "" },
+        { "step": "printf", "vars": "", "out": "6 16" }
+      ],
+      "explanation": "Prefix increment happens before the multiplication, so the new value 6 is the one multiplied."
+    },
+    {
+      "id": "t14", "difficulty": "Medium", "topic": "Increment and decrement",
+      "preamble": "All variables are int.",
+      "snippet": "i = 7;\nj = 3 * i-- + 2;\nprintf(\"%d %d\", i, j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\ni = 7;\nj = 3 * i-- + 2;\nprintf(\"%d %d\", i, j);\nreturn 0; }\n",
+      "expected": "6 23",
+      "trace": [
+        { "step": "i--", "vars": "yields 7, i becomes 6", "out": "" },
+        { "step": "3 * 7", "vars": "= 21, using the OLD value", "out": "" },
+        { "step": "21 + 2", "vars": "j = 23", "out": "" },
+        { "step": "printf", "vars": "i has already dropped to 6", "out": "6 23" }
+      ],
+      "explanation": "The decrement still happens; it just does not affect the value used in this expression."
+    },
+    {
+      "id": "t15", "difficulty": "Easy", "topic": "Precedence",
+      "preamble": "All variables are int.",
+      "snippet": "i = 2; j = 3;\nk = i * j == 6;\nprintf(\"%d\", k);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j, k;\ni = 2; j = 3;\nk = i * j == 6;\nprintf(\"%d\", k);\nreturn 0; }\n",
+      "expected": "1",
+      "trace": [
+        { "step": "* binds tightest", "vars": "i * j = 6", "out": "" },
+        { "step": "then ==", "vars": "6 == 6 is true, which is 1", "out": "" },
+        { "step": "then = (loosest of the three)", "vars": "k = 1", "out": "" },
+        { "step": "printf", "vars": "", "out": "1" }
+      ],
+      "explanation": "= is almost the weakest operator in C, so everything to its right is worked out first. k gets the truth value, not the product."
+    },
+    {
+      "id": "t16", "difficulty": "Medium", "topic": "Precedence",
+      "preamble": "All variables are int.",
+      "snippet": "i = 5; j = 10; k = 1;\nprintf(\"%d\", k > i < j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j, k;\ni = 5; j = 10; k = 1;\nprintf(\"%d\", k > i < j);\nreturn 0; }\n",
+      "expected": "1",
+      "trace": [
+        { "step": "> and < have equal precedence and group LEFT to right", "vars": "so this is (k > i) < j", "out": "" },
+        { "step": "k > i", "vars": "1 > 5 is false, which is 0", "out": "" },
+        { "step": "0 < j", "vars": "0 < 10 is true, which is 1", "out": "" },
+        { "step": "printf", "vars": "", "out": "1" }
+      ],
+      "explanation": "C has no chained comparison. a > b < c does NOT mean 'b is between'; it compares the 0 or 1 from the first test against c."
+    },
+    {
+      "id": "t17", "difficulty": "Easy", "topic": "Precedence",
+      "preamble": "All variables are int.",
+      "snippet": "i = 2; j = 1;\nprintf(\"%d\", !!i + !j);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\ni = 2; j = 1;\nprintf(\"%d\", !!i + !j);\nreturn 0; }\n",
+      "expected": "1",
+      "trace": [
+        { "step": "!i", "vars": "i is 2 (true), so !i = 0", "out": "" },
+        { "step": "!!i", "vars": "!0 = 1", "out": "" },
+        { "step": "!j", "vars": "j is 1 (true), so !j = 0", "out": "" },
+        { "step": "1 + 0", "vars": "", "out": "1" }
+      ],
+      "explanation": "!! is the idiom for 'squash any non-zero value down to exactly 1'. ! always produces 0 or 1, never the original number."
+    },
+    {
+      "id": "t18", "difficulty": "Medium", "topic": "Short-circuit evaluation",
+      "preamble": "All variables are int.",
+      "snippet": "i = 5; j = 0; k = -5;\nprintf(\"%d\", i && j || k);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j, k;\ni = 5; j = 0; k = -5;\nprintf(\"%d\", i && j || k);\nreturn 0; }\n",
+      "expected": "1",
+      "trace": [
+        { "step": "&& binds tighter than ||", "vars": "so this is (i && j) || k", "out": "" },
+        { "step": "i && j", "vars": "5 && 0 is false, = 0", "out": "" },
+        { "step": "0 || k", "vars": "k is -5, which is NON-ZERO and therefore true", "out": "" },
+        { "step": "printf", "vars": "|| yields 1", "out": "1" }
+      ],
+      "explanation": "Negative numbers are true in C. Truth means 'not zero', not 'positive'."
+    },
+    {
+      "id": "t19", "difficulty": "Medium", "topic": "Short-circuit evaluation",
+      "preamble": "All variables are int.",
+      "snippet": "i = 3; j = 4; k = 5;\nprintf(\"%d \", i < j || ++j < k);\nprintf(\"%d %d %d\", i, j, k);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j, k;\ni = 3; j = 4; k = 5;\nprintf(\"%d \", i < j || ++j < k);\nprintf(\"%d %d %d\", i, j, k);\nreturn 0; }\n",
+      "expected": "1 3 4 5",
+      "trace": [
+        { "step": "i < j", "vars": "3 < 4 is TRUE", "out": "" },
+        { "step": "|| short-circuits", "vars": "the right side is never evaluated", "out": "" },
+        { "step": "so ++j NEVER RUNS", "vars": "j stays 4", "out": "1 " },
+        { "step": "second printf", "vars": "i = 3, j = 4, k = 5", "out": "1 3 4 5" }
+      ],
+      "explanation": "Once || has a true left operand it stops. Any side effect hiding on the right simply does not happen."
+    },
+    {
+      "id": "t20", "difficulty": "Medium", "topic": "Short-circuit evaluation",
+      "preamble": "All variables are int.",
+      "snippet": "i = 7; j = 8; k = 9;\nprintf(\"%d \", i - 7 && j++ < k);\nprintf(\"%d %d %d\", i, j, k);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j, k;\ni = 7; j = 8; k = 9;\nprintf(\"%d \", i - 7 && j++ < k);\nprintf(\"%d %d %d\", i, j, k);\nreturn 0; }\n",
+      "expected": "0 7 8 9",
+      "trace": [
+        { "step": "i - 7", "vars": "7 - 7 = 0, which is FALSE", "out": "" },
+        { "step": "&& short-circuits", "vars": "right side skipped, so j++ never runs", "out": "0 " },
+        { "step": "second printf", "vars": "i = 7, j = 8, k = 9", "out": "0 7 8 9" }
+      ],
+      "explanation": "The mirror image of the last one: && stops on a FALSE left operand, || stops on a TRUE one."
+    },
+    {
+      "id": "t21", "difficulty": "Easy", "topic": "Loops",
+      "preamble": "i is int.",
+      "snippet": "i = 1;\nwhile (i <= 128) {\n    printf(\"%d \", i);\n    i *= 2;\n}",
+      "code": "#include <stdio.h>\nint main(void){ int i;\ni = 1;\nwhile (i <= 128) {\n    printf(\"%d \", i);\n    i *= 2;\n}\nreturn 0; }\n",
+      "expected": "1 2 4 8 16 32 64 128",
+      "trace": [
+        { "step": "first pass", "vars": "i = 1, print then double", "out": "1 " },
+        { "step": "doubling", "vars": "2, 4, 8, 16, 32, 64", "out": "1 2 4 8 16 32 64 " },
+        { "step": "i = 128", "vars": "128 <= 128 is still TRUE, so it prints", "out": "1 2 4 8 16 32 64 128 " },
+        { "step": "i = 256", "vars": "256 <= 128 is false, loop ends", "out": "1 2 4 8 16 32 64 128" }
+      ],
+      "explanation": "Check the final value against the condition. <= includes the limit; with < the 128 would not be printed."
+    },
+    {
+      "id": "t22", "difficulty": "Easy", "topic": "Loops",
+      "preamble": "i is int.",
+      "snippet": "i = 9384;\ndo {\n    printf(\"%d \", i);\n    i /= 10;\n} while (i > 0);",
+      "code": "#include <stdio.h>\nint main(void){ int i;\ni = 9384;\ndo {\n    printf(\"%d \", i);\n    i /= 10;\n} while (i > 0);\nreturn 0; }\n",
+      "expected": "9384 938 93 9",
+      "trace": [
+        { "step": "body runs BEFORE any test", "vars": "i = 9384", "out": "9384 " },
+        { "step": "integer division chops a digit", "vars": "938, then 93", "out": "9384 938 93 " },
+        { "step": "i = 9", "vars": "printed, then 9 / 10 = 0", "out": "9384 938 93 9 " },
+        { "step": "test i > 0", "vars": "0 > 0 is false, loop ends without printing 0", "out": "9384 938 93 9" }
+      ],
+      "explanation": "do-while tests at the bottom, so the body always runs at least once, and the value that fails the test is never printed."
+    },
+    {
+      "id": "t23", "difficulty": "Hard", "topic": "Loops",
+      "preamble": "All variables are int.",
+      "snippet": "for (i = 5, j = i - 1; i > 0, j > 0; --i, j = i - 1)\n    printf(\"%d \", i);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j;\nfor (i = 5, j = i - 1; i > 0, j > 0; --i, j = i - 1)\n    printf(\"%d \", i);\nreturn 0; }\n",
+      "expected": "5 4 3 2",
+      "trace": [
+        { "step": "the CONDITION contains a comma", "vars": "i > 0 is evaluated and THROWN AWAY; only j > 0 counts", "out": "" },
+        { "step": "i = 5, j = 4", "vars": "j > 0, so print 5", "out": "5 " },
+        { "step": "i = 4, j = 3  then  i = 3, j = 2", "vars": "both pass", "out": "5 4 3 " },
+        { "step": "i = 2, j = 1", "vars": "passes, print 2", "out": "5 4 3 2 " },
+        { "step": "i = 1, j = 0", "vars": "j > 0 fails, loop ends - 1 is never printed", "out": "5 4 3 2" }
+      ],
+      "explanation": "The comma operator evaluates its left side, discards it, and yields the right side. In a loop condition that makes the left test dead code."
+    },
+    {
+      "id": "t24", "difficulty": "Medium", "topic": "Loops",
+      "preamble": "All variables are int.",
+      "snippet": "sum = 0;\nfor (i = 0; i < 10; i++) {\n    if (i % 2) continue;\n    sum += i;\n}\nprintf(\"%d\", sum);",
+      "code": "#include <stdio.h>\nint main(void){ int i, sum;\nsum = 0;\nfor (i = 0; i < 10; i++) {\n    if (i % 2) continue;\n    sum += i;\n}\nprintf(\"%d\", sum);\nreturn 0; }\n",
+      "expected": "20",
+      "trace": [
+        { "step": "i % 2 is 1 for ODD i", "vars": "1 is true, so continue fires on odd numbers", "out": "" },
+        { "step": "odd i skipped", "vars": "1, 3, 5, 7, 9 never reach sum +=", "out": "" },
+        { "step": "even i added", "vars": "0 + 2 + 4 + 6 + 8", "out": "" },
+        { "step": "printf", "vars": "sum = 20", "out": "20" }
+      ],
+      "explanation": "if (i % 2) reads as 'if i is odd'. continue skips the rest of the iteration but still runs the i++ update."
+    },
+    {
+      "id": "t25", "difficulty": "Medium", "topic": "Loops",
+      "preamble": "All variables are int.",
+      "snippet": "count = 0;\nfor (i = 0; i < 3; i++)\n    for (j = 0; j < 4; j++) {\n        if (j == 2) break;\n        count++;\n    }\nprintf(\"%d\", count);",
+      "code": "#include <stdio.h>\nint main(void){ int i, j, count;\ncount = 0;\nfor (i = 0; i < 3; i++)\n    for (j = 0; j < 4; j++) {\n        if (j == 2) break;\n        count++;\n    }\nprintf(\"%d\", count);\nreturn 0; }\n",
+      "expected": "6",
+      "trace": [
+        { "step": "inner loop, one pass of the outer", "vars": "j = 0 counts, j = 1 counts, j = 2 breaks", "out": "" },
+        { "step": "so 2 per outer pass", "vars": "break leaves ONLY the inner loop", "out": "" },
+        { "step": "outer runs 3 times", "vars": "3 * 2 = 6", "out": "" },
+        { "step": "printf", "vars": "", "out": "6" }
+      ],
+      "explanation": "break escapes one level only. The outer loop carries on as if nothing happened."
+    },
+    {
+      "id": "t26", "difficulty": "Medium", "topic": "Switch",
+      "preamble": "x is int.",
+      "snippet": "x = 2;\nswitch (x) {\n    case 1: printf(\"one \");\n    case 2: printf(\"two \");\n    case 3: printf(\"three \"); break;\n    case 4: printf(\"four \");\n}",
+      "code": "#include <stdio.h>\nint main(void){ int x;\nx = 2;\nswitch (x) {\n    case 1: printf(\"one \");\n    case 2: printf(\"two \");\n    case 3: printf(\"three \"); break;\n    case 4: printf(\"four \");\n}\nreturn 0; }\n",
+      "expected": "two three",
+      "trace": [
+        { "step": "switch jumps straight to case 2", "vars": "case 1 above it is NOT run", "out": "" },
+        { "step": "case 2 prints", "vars": "no break here", "out": "two " },
+        { "step": "falls through into case 3", "vars": "", "out": "two three " },
+        { "step": "break", "vars": "case 4 never reached", "out": "two three" }
+      ],
+      "explanation": "A switch is a jump to a label, then straight-line execution until a break. A missing break is the most-examined switch bug there is."
+    },
+    {
+      "id": "t27", "difficulty": "Hard", "topic": "Arrays and pointers",
+      "preamble": "a is an int array, p an int pointer.",
+      "snippet": "int a[5] = {10, 20, 30, 40, 50};\nint *p = a + 2;\nprintf(\"%d %d %d\", *p, *(p + 1), p[-1]);",
+      "code": "#include <stdio.h>\nint main(void){\nint a[5] = {10, 20, 30, 40, 50};\nint *p = a + 2;\nprintf(\"%d %d %d\", *p, *(p + 1), p[-1]);\nreturn 0; }\n",
+      "expected": "30 40 20",
+      "trace": [
+        { "step": "a + 2", "vars": "pointer arithmetic counts ELEMENTS, so p points at a[2]", "out": "" },
+        { "step": "*p", "vars": "a[2] = 30", "out": "" },
+        { "step": "*(p + 1)", "vars": "a[3] = 40", "out": "" },
+        { "step": "p[-1]", "vars": "p[n] means *(p + n), so this is a[1] = 20", "out": "30 40 20" }
+      ],
+      "explanation": "Adding 1 to an int pointer moves 4 bytes, not 1. And p[-1] is perfectly legal as long as it stays inside the array."
+    },
+    {
+      "id": "t28", "difficulty": "Hard", "topic": "Arrays and pointers",
+      "preamble": "a is an int array, p an int pointer.",
+      "snippet": "int a[3] = {1, 2, 3};\nint *p = a;\nint v = *p++;\nprintf(\"%d %d\", v, *p);",
+      "code": "#include <stdio.h>\nint main(void){\nint a[3] = {1, 2, 3};\nint *p = a;\nint v = *p++;\nprintf(\"%d %d\", v, *p);\nreturn 0; }\n",
+      "expected": "1 2",
+      "trace": [
+        { "step": "++ binds tighter than *", "vars": "so *p++ is *(p++), not (*p)++", "out": "" },
+        { "step": "p++ yields the OLD pointer", "vars": "which still aims at a[0]", "out": "" },
+        { "step": "* on that old pointer", "vars": "v = a[0] = 1", "out": "" },
+        { "step": "p has moved on", "vars": "*p is now a[1] = 2", "out": "1 2" }
+      ],
+      "explanation": "*p++ advances the POINTER. To add 1 to the value you must write (*p)++. This one sentence is worth memorising."
+    },
+    {
+      "id": "t29", "difficulty": "Hard", "topic": "Recursion",
+      "preamble": "p is a void function, called as p(4).",
+      "snippet": "void p(int n) {\n    if (n == 0) return;\n    p(n - 1);\n    printf(\"%d \", n);\n}",
+      "code": "#include <stdio.h>\nvoid p(int n) {\n    if (n == 0) return;\n    p(n - 1);\n    printf(\"%d \", n);\n}\nint main(void){ p(4); return 0; }\n",
+      "expected": "1 2 3 4",
+      "trace": [
+        { "step": "the call comes BEFORE the printf", "vars": "so nothing prints on the way down", "out": "" },
+        { "step": "p(4) calls p(3) calls p(2) calls p(1) calls p(0)", "vars": "p(0) returns at once", "out": "" },
+        { "step": "now they unwind, deepest first", "vars": "p(1) prints 1, then p(2) prints 2", "out": "1 2 " },
+        { "step": "and so on back out", "vars": "p(3) prints 3, p(4) prints 4", "out": "1 2 3 4" }
+      ],
+      "explanation": "Recurse-then-print gives increasing order; print-then-recurse would give 4 3 2 1. Swapping those two lines reverses the output."
+    },
+    {
+      "id": "t30", "difficulty": "Hard", "topic": "Bitwise operators",
+      "preamble": "port is uint8_t.",
+      "snippet": "uint8_t port = 0xF0;\nport |= (1u << 0);\nport &= (uint8_t)~(1u << 7);\nport ^= (1u << 4);\nprintf(\"0x%02X\", (unsigned)port);",
+      "code": "#include <stdio.h>\n#include <stdint.h>\nint main(void){\nuint8_t port = 0xF0;\nport |= (1u << 0);\nport &= (uint8_t)~(1u << 7);\nport ^= (1u << 4);\nprintf(\"0x%02X\", (unsigned)port);\nreturn 0; }\n",
+      "expected": "0x61",
+      "trace": [
+        { "step": "start", "vars": "0xF0 = 1111 0000", "out": "" },
+        { "step": "|= bit 0   (SET)", "vars": "1111 0001 = 0xF1", "out": "" },
+        { "step": "&= ~bit 7  (CLEAR)", "vars": "0111 0001 = 0x71", "out": "" },
+        { "step": "^= bit 4   (FLIP)", "vars": "that bit was 1, so it becomes 0: 0110 0001", "out": "0x61" }
+      ],
+      "explanation": "Set with | mask, clear with & ~mask, flip with ^ mask. Write the byte out in binary and change one column at a time."
+    },
+    {
+      "id": "t31", "difficulty": "Medium", "topic": "Integer division",
+      "preamble": "No variables needed.",
+      "snippet": "printf(\"%d %d %d %d\", 7 / 2, -7 / 2, -7 % 2, 7 % -2);",
+      "code": "#include <stdio.h>\nint main(void){\nprintf(\"%d %d %d %d\", 7 / 2, -7 / 2, -7 % 2, 7 % -2);\nreturn 0; }\n",
+      "expected": "3 -3 -1 1",
+      "trace": [
+        { "step": "7 / 2", "vars": "truncates towards zero = 3", "out": "" },
+        { "step": "-7 / 2", "vars": "also truncates TOWARDS ZERO = -3, not -4", "out": "" },
+        { "step": "-7 % 2", "vars": "remainder takes the sign of the LEFT operand = -1", "out": "" },
+        { "step": "7 % -2", "vars": "left operand is positive, so = 1", "out": "3 -3 -1 1" }
+      ],
+      "explanation": "Since C99: division truncates towards zero and the remainder follows the dividend's sign, so (a/b)*b + a%b always gives back a."
+    },
+    {
+      "id": "t32", "difficulty": "Medium", "topic": "Loops",
+      "preamble": "i is int.",
+      "snippet": "for (i = 0; i < 5; i++)\n    ;\nprintf(\"%d\", i);",
+      "code": "#include <stdio.h>\nint main(void){ int i;\nfor (i = 0; i < 5; i++)\n    ;\nprintf(\"%d\", i);\nreturn 0; }\n",
+      "expected": "5",
+      "trace": [
+        { "step": "the body is an empty statement", "vars": "the lone ; IS the body", "out": "" },
+        { "step": "last pass that runs", "vars": "i = 4", "out": "" },
+        { "step": "i++ then makes i = 5", "vars": "5 < 5 is false, so the loop stops", "out": "" },
+        { "step": "printf", "vars": "i holds the first value that FAILED", "out": "5" }
+      ],
+      "explanation": "After a for loop the counter holds the first value that failed the condition - but only if it was declared outside the loop."
+    },
+    {
+      "id": "t33", "difficulty": "Easy", "topic": "Pointers",
+      "preamble": "swap takes two int pointers.",
+      "snippet": "void swap(int *a, int *b) {\n    int t = *a; *a = *b; *b = t;\n}\n\nint x = 3, y = 8;\nswap(&x, &y);\nprintf(\"%d %d\", x, y);",
+      "code": "#include <stdio.h>\nvoid swap(int *a, int *b) {\n    int t = *a; *a = *b; *b = t;\n}\nint main(void){ int x = 3, y = 8;\nswap(&x, &y);\nprintf(\"%d %d\", x, y);\nreturn 0; }\n",
+      "expected": "8 3",
+      "trace": [
+        { "step": "&x and &y are passed", "vars": "a points at x, b points at y", "out": "" },
+        { "step": "t = *a", "vars": "t = 3 (a copy of what x holds)", "out": "" },
+        { "step": "*a = *b", "vars": "x = 8", "out": "" },
+        { "step": "*b = t", "vars": "y = 3", "out": "8 3" }
+      ],
+      "explanation": "The function gets the ADDRESSES, so writing through *a changes the caller's x. Pass x and y themselves and the function would only swap its own copies."
+    },
+    {
+      "id": "t34", "difficulty": "Medium", "topic": "Pointers",
+      "preamble": "pp is a pointer to a pointer.",
+      "snippet": "int v = 42;\nint *p = &v;\nint **pp = &p;\nprintf(\"%d %d %d\", v, *p, **pp);\n**pp = 7;\nprintf(\" %d\", v);",
+      "code": "#include <stdio.h>\nint main(void){\nint v = 42;\nint *p = &v;\nint **pp = &p;\nprintf(\"%d %d %d\", v, *p, **pp);\n**pp = 7;\nprintf(\" %d\", v);\nreturn 0; }\n",
+      "expected": "42 42 42 7",
+      "trace": [
+        { "step": "p = &v", "vars": "p holds the address of v", "out": "" },
+        { "step": "pp = &p", "vars": "pp holds the address of p", "out": "" },
+        { "step": "*pp is p, **pp is v", "vars": "all three print 42", "out": "42 42 42" },
+        { "step": "**pp = 7", "vars": "that writes through two hops, straight into v", "out": "42 42 42 7" }
+      ],
+      "explanation": "Count the stars: each * follows one address. **pp = 7 and v = 7 do exactly the same thing here."
+    },
+    {
+      "id": "t35", "difficulty": "Medium", "topic": "Pointers",
+      "preamble": "a is an int array; int is 4 bytes here.",
+      "snippet": "int a[6];\nint *p = &a[1];\nint *q = &a[5];\nprintf(\"%d %d\", (int)(q - p), (int)((char *)q - (char *)p));",
+      "code": "#include <stdio.h>\nint main(void){\nint a[6];\nint *p = &a[1];\nint *q = &a[5];\nprintf(\"%d %d\", (int)(q - p), (int)((char *)q - (char *)p));\nreturn 0; }\n",
+      "expected": "4 16",
+      "trace": [
+        { "step": "p aims at a[1], q at a[5]", "vars": "four elements apart", "out": "" },
+        { "step": "q - p on int pointers", "vars": "answers in ELEMENTS: 4", "out": "" },
+        { "step": "the same addresses cast to char *", "vars": "char is 1 byte, so now it counts bytes", "out": "" },
+        { "step": "4 elements x 4 bytes", "vars": "16", "out": "4 16" }
+      ],
+      "explanation": "Subtracting two pointers gives the number of ELEMENTS between them, not bytes. Cast to char * when you really want bytes."
+    },
+    {
+      "id": "t36", "difficulty": "Hard", "topic": "Pointers",
+      "preamble": "f takes what looks like an array. Pointers are 8 bytes here.",
+      "snippet": "void f(int arr[]) {\n    printf(\"%d \", (int)sizeof(arr));\n}\n\nint a[10];\nf(a);\nprintf(\"%d\", (int)sizeof(a));",
+      "code": "#include <stdio.h>\nvoid f(int arr[]) {\n    printf(\"%d \", (int)sizeof(arr));\n}\nint main(void){ int a[10];\nf(a);\nprintf(\"%d\", (int)sizeof(a));\nreturn 0; }\n",
+      "expected": "8 40",
+      "caution": "The 8 is the size of a POINTER on this 64-bit build. On a 32-bit compiler it would print 4 40. The point of the question is that the two numbers differ, not the exact 8.",
+      "trace": [
+        { "step": "int arr[] as a PARAMETER is a lie", "vars": "the compiler rewrites it to int *arr", "out": "" },
+        { "step": "sizeof(arr) inside f", "vars": "the size of a pointer: 8", "out": "8 " },
+        { "step": "back in main, a is still a real array", "vars": "10 ints x 4 bytes", "out": "8 40" }
+      ],
+      "explanation": "An array passed to a function DECAYS to a pointer, and the length is lost. That is why every C function taking an array also takes its length."
+    },
+    {
+      "id": "t37", "difficulty": "Hard", "topic": "Pointers",
+      "preamble": "a is an int array, p an int pointer.",
+      "snippet": "int a[3] = {5, 9, 7};\nint *p = a;\n(*p)++;\nprintf(\"%d %d \", a[0], *p);\nint v = *p++;\nprintf(\"%d %d\", v, *p);",
+      "code": "#include <stdio.h>\nint main(void){\nint a[3] = {5, 9, 7};\nint *p = a;\n(*p)++;\nprintf(\"%d %d \", a[0], *p);\nint v = *p++;\nprintf(\"%d %d\", v, *p);\nreturn 0; }\n",
+      "expected": "6 6 6 9",
+      "trace": [
+        { "step": "(*p)++", "vars": "the brackets force the ++ onto the VALUE: a[0] = 6", "out": "" },
+        { "step": "p has not moved", "vars": "a[0] = 6 and *p = 6", "out": "6 6 " },
+        { "step": "*p++ is *(p++)", "vars": "yields the old *p = 6, then p moves to a[1]", "out": "" },
+        { "step": "v = 6, *p is now a[1]", "vars": "a[1] = 9", "out": "6 6 6 9" }
+      ],
+      "explanation": "(*p)++ increments what p points AT. *p++ increments p ITSELF and hands you the old value. One pair of brackets, two completely different programs."
+    },
+    {
+      "id": "t38", "difficulty": "Medium", "topic": "Arrays and pointers",
+      "preamble": "a is a 2D int array; int is 4 bytes.",
+      "snippet": "int a[2][3] = {{1, 2, 3}, {4, 5, 6}};\nprintf(\"%d %d %d\", a[1][2], *(*(a + 1) + 2), (int)sizeof(a[0]));",
+      "code": "#include <stdio.h>\nint main(void){\nint a[2][3] = {{1, 2, 3}, {4, 5, 6}};\nprintf(\"%d %d %d\", a[1][2], *(*(a + 1) + 2), (int)sizeof(a[0]));\nreturn 0; }\n",
+      "expected": "6 6 12",
+      "trace": [
+        { "step": "a[1][2]", "vars": "second row, third item = 6", "out": "" },
+        { "step": "a + 1 steps one WHOLE ROW", "vars": "it points at row 1", "out": "" },
+        { "step": "*(a + 1) is that row, + 2 then steps 2 ints", "vars": "same place: 6", "out": "" },
+        { "step": "sizeof(a[0])", "vars": "one row = 3 ints x 4 bytes = 12", "out": "6 6 12" }
+      ],
+      "explanation": "a[i][j] is just *(*(a+i)+j). On a 2D array the outer + 1 moves a whole row, which is why the row type matters."
+    },
+    {
+      "id": "t39", "difficulty": "Easy", "topic": "Strings and string.h",
+      "preamble": "string.h is included.",
+      "snippet": "char buf[20] = \"EE251\";\nprintf(\"%d %d\", (int)strlen(buf), (int)sizeof(buf));",
+      "code": "#include <stdio.h>\n#include <string.h>\nint main(void){\nchar buf[20] = \"EE251\";\nprintf(\"%d %d\", (int)strlen(buf), (int)sizeof(buf));\nreturn 0; }\n",
+      "expected": "5 20",
+      "trace": [
+        { "step": "strlen counts to the '\\0'", "vars": "E E 2 5 1 = 5 characters", "out": "" },
+        { "step": "the '\\0' itself is NOT counted", "vars": "strlen = 5", "out": "" },
+        { "step": "sizeof is the box, not the contents", "vars": "the array was declared as 20 bytes", "out": "5 20" }
+      ],
+      "explanation": "strlen = how much text is in there. sizeof = how much room there is. The 15 unused bytes are still part of the array."
+    },
+    {
+      "id": "t40", "difficulty": "Medium", "topic": "Strings and string.h",
+      "preamble": "string.h is included.",
+      "snippet": "char s[20] = \"EE\";\nstrcat(s, \"251\");\nchar t[20];\nstrcpy(t, s);\nstrcat(t, \"!\");\nprintf(\"%s %s %d\", s, t, (int)strlen(t));",
+      "code": "#include <stdio.h>\n#include <string.h>\nint main(void){\nchar s[20] = \"EE\";\nstrcat(s, \"251\");\nchar t[20];\nstrcpy(t, s);\nstrcat(t, \"!\");\nprintf(\"%s %s %d\", s, t, (int)strlen(t));\nreturn 0; }\n",
+      "expected": "EE251 EE251! 6",
+      "trace": [
+        { "step": "strcat(s, \"251\")", "vars": "s = \"EE251\", written from s's '\\0' onwards", "out": "" },
+        { "step": "strcpy(t, s)", "vars": "t = \"EE251\", a separate copy", "out": "" },
+        { "step": "strcat(t, \"!\")", "vars": "t = \"EE251!\" - s is untouched", "out": "" },
+        { "step": "printf", "vars": "strlen(t) = 6", "out": "EE251 EE251! 6" }
+      ],
+      "explanation": "strcat appends starting at the existing '\\0'. Both functions need the destination to be big enough - nothing checks that for you."
+    },
+    {
+      "id": "t41", "difficulty": "Medium", "topic": "Strings and string.h",
+      "preamble": "string.h is included.",
+      "snippet": "char a[] = \"abc\", b[] = \"abd\";\nprintf(\"%d \", strcmp(a, b) < 0);\nprintf(\"%d \", strcmp(a, a) == 0);\nif (strcmp(a, \"abc\"))\n    printf(\"different\");\nelse\n    printf(\"same\");",
+      "code": "#include <stdio.h>\n#include <string.h>\nint main(void){\nchar a[] = \"abc\", b[] = \"abd\";\nprintf(\"%d \", strcmp(a, b) < 0);\nprintf(\"%d \", strcmp(a, a) == 0);\nif (strcmp(a, \"abc\"))\n    printf(\"different\");\nelse\n    printf(\"same\");\nreturn 0; }\n",
+      "expected": "1 1 same",
+      "trace": [
+        { "step": "'c' comes before 'd'", "vars": "strcmp(a, b) is negative, so < 0 is true = 1", "out": "1 " },
+        { "step": "a against itself", "vars": "strcmp returns 0, so == 0 is true = 1", "out": "1 1 " },
+        { "step": "if (strcmp(a, \"abc\"))", "vars": "they MATCH, so strcmp returns 0, which is FALSE", "out": "" },
+        { "step": "the else branch runs", "vars": "", "out": "1 1 same" }
+      ],
+      "explanation": "strcmp returns 0 when the strings are EQUAL, so if (strcmp(...)) means 'if they differ'. Write strcmp(a, b) == 0 when you mean equal."
+    },
+    {
+      "id": "t42", "difficulty": "Hard", "topic": "Strings and string.h",
+      "preamble": "string.h is included. line is a writable char array.",
+      "snippet": "char line[] = \"12,34,,56\";\nchar *t = strtok(line, \",\");\nwhile (t) {\n    printf(\"[%s]\", t);\n    t = strtok(NULL, \",\");\n}\nprintf(\" %d\", (int)line[2]);",
+      "code": "#include <stdio.h>\n#include <string.h>\nint main(void){\nchar line[] = \"12,34,,56\";\nchar *t = strtok(line, \",\");\nwhile (t) {\n    printf(\"[%s]\", t);\n    t = strtok(NULL, \",\");\n}\nprintf(\" %d\", (int)line[2]);\nreturn 0; }\n",
+      "expected": "[12][34][56] 0",
+      "trace": [
+        { "step": "first call takes the buffer", "vars": "returns \"12\"", "out": "[12]" },
+        { "step": "later calls take NULL to continue", "vars": "returns \"34\"", "out": "[12][34]" },
+        { "step": "the empty field between the two commas", "vars": "strtok treats a RUN of delimiters as one, so it is skipped", "out": "" },
+        { "step": "last token", "vars": "\"56\", then strtok returns NULL and the loop ends", "out": "[12][34][56]" },
+        { "step": "line[2] was the first comma", "vars": "strtok overwrote it with '\\0', which is 0", "out": "[12][34][56] 0" }
+      ],
+      "explanation": "strtok EDITS your buffer, replacing delimiters with '\\0', and it skips empty fields. That is why it cannot be used on a string literal, and why CSV with blank fields needs something else."
+    },
+    {
+      "id": "t43", "difficulty": "Medium", "topic": "Strings and string.h",
+      "preamble": "Characters are small integers; 'a' is 97, 'A' is 65, 'Z' is 90.",
+      "snippet": "char s[] = \"a7Z\";\nprintf(\"%d %c %c\", s[1] - '0', s[0] - 32, s[2] + 32);",
+      "code": "#include <stdio.h>\nint main(void){\nchar s[] = \"a7Z\";\nprintf(\"%d %c %c\", s[1] - '0', s[0] - 32, s[2] + 32);\nreturn 0; }\n",
+      "expected": "7 A z",
+      "trace": [
+        { "step": "s[1] is the CHARACTER '7', not the number 7", "vars": "'7' is 55, '0' is 48", "out": "" },
+        { "step": "55 - 48", "vars": "= 7, the digit's value", "out": "7 " },
+        { "step": "s[0] - 32", "vars": "97 - 32 = 65, and %c prints that as 'A'", "out": "7 A " },
+        { "step": "s[2] + 32", "vars": "90 + 32 = 122 = 'z'", "out": "7 A z" }
+      ],
+      "explanation": "c - '0' turns a digit character into its value. Upper and lower case are exactly 32 apart in ASCII, which is why that trick works - though toupper and tolower are the right way to do it."
+    },
+    {
+      "id": "t44", "difficulty": "Easy", "topic": "Structs",
+      "preamble": "struct P { int x, y; };",
+      "snippet": "struct P a = {1, 2};\nstruct P b = a;\nb.x = 99;\nprintf(\"%d %d %d %d\", a.x, a.y, b.x, b.y);",
+      "code": "#include <stdio.h>\nstruct P { int x, y; };\nint main(void){\nstruct P a = {1, 2};\nstruct P b = a;\nb.x = 99;\nprintf(\"%d %d %d %d\", a.x, a.y, b.x, b.y);\nreturn 0; }\n",
+      "expected": "1 2 99 2",
+      "trace": [
+        { "step": "a = {1, 2}", "vars": "a.x = 1, a.y = 2", "out": "" },
+        { "step": "struct P b = a", "vars": "a WHOLE COPY is made, member by member", "out": "" },
+        { "step": "b.x = 99", "vars": "only b changes", "out": "" },
+        { "step": "printf", "vars": "a is still 1, 2", "out": "1 2 99 2" }
+      ],
+      "explanation": "Assigning one struct to another copies every member. Unlike arrays, structs really can be assigned with a plain =."
+    },
+    {
+      "id": "t45", "difficulty": "Medium", "topic": "Structs",
+      "preamble": "struct S { char id; int v; };",
+      "snippet": "struct S arr[3] = {{'A', 10}, {'B', 20}, {'C', 30}};\nstruct S *p = arr + 1;\np->v += 5;\nprintf(\"%c %d %c %d\", arr[1].id, arr[1].v, (p + 1)->id, (*(p + 1)).v);",
+      "code": "#include <stdio.h>\nstruct S { char id; int v; };\nint main(void){\nstruct S arr[3] = {{'A', 10}, {'B', 20}, {'C', 30}};\nstruct S *p = arr + 1;\np->v += 5;\nprintf(\"%c %d %c %d\", arr[1].id, arr[1].v, (p + 1)->id, (*(p + 1)).v);\nreturn 0; }\n",
+      "expected": "B 25 C 30",
+      "trace": [
+        { "step": "arr + 1", "vars": "p points at arr[1], the 'B' entry", "out": "" },
+        { "step": "p->v += 5", "vars": "arr[1].v = 20 + 5 = 25, written through the pointer", "out": "" },
+        { "step": "p + 1 steps one WHOLE STRUCT", "vars": "it lands on arr[2], the 'C' entry", "out": "" },
+        { "step": "(p+1)->id and (*(p+1)).v are the same thing", "vars": "'C' and 30", "out": "B 25 C 30" }
+      ],
+      "explanation": "p->m is shorthand for (*p).m. Adding 1 to a struct pointer moves by the whole struct, padding included, not by one byte."
+    },
+    {
+      "id": "t46", "difficulty": "Medium", "topic": "Structs",
+      "preamble": "struct R { int ohms; };",
+      "snippet": "void byval(struct R r) { r.ohms = 0; }\nvoid byptr(struct R *r) { r->ohms = 0; }\n\nstruct R a = {470}, b = {470};\nbyval(a);\nbyptr(&b);\nprintf(\"%d %d\", a.ohms, b.ohms);",
+      "code": "#include <stdio.h>\nstruct R { int ohms; };\nvoid byval(struct R r) { r.ohms = 0; }\nvoid byptr(struct R *r) { r->ohms = 0; }\nint main(void){\nstruct R a = {470}, b = {470};\nbyval(a);\nbyptr(&b);\nprintf(\"%d %d\", a.ohms, b.ohms);\nreturn 0; }\n",
+      "expected": "470 0",
+      "trace": [
+        { "step": "byval(a)", "vars": "a whole copy of a is handed over", "out": "" },
+        { "step": "r.ohms = 0 inside byval", "vars": "zeroes the COPY, which dies at the closing brace", "out": "" },
+        { "step": "byptr(&b)", "vars": "only b's address is handed over", "out": "" },
+        { "step": "r->ohms = 0", "vars": "reaches back and zeroes the real b", "out": "470 0" }
+      ],
+      "explanation": "C passes everything by value, structs included. To change a caller's struct you must pass its address - the same reason scanf needs &. gcc even spots the pointless write: it warns parameter 'r' set but not used."
+    },
+    {
+      "id": "t47", "difficulty": "Hard", "topic": "Structs",
+      "preamble": "struct T { char c; int n; char d; };  char is 1 byte, int is 4.",
+      "snippet": "printf(\"%d %d\", (int)sizeof(struct T),\n       (int)(sizeof(char) + sizeof(int) + sizeof(char)));",
+      "code": "#include <stdio.h>\nstruct T { char c; int n; char d; };\nint main(void){\nprintf(\"%d %d\", (int)sizeof(struct T),\n       (int)(sizeof(char) + sizeof(int) + sizeof(char)));\nreturn 0; }\n",
+      "expected": "12 6",
+      "caution": "The exact 12 is implementation-defined: the standard fixes the ORDER of the members, not the padding. Every mainstream x86 compiler gives 12 here. What is examinable is that sizeof(struct) >= the sum of its members, and why.",
+      "trace": [
+        { "step": "char c", "vars": "1 byte, at offset 0", "out": "" },
+        { "step": "int n must sit on a 4-byte boundary", "vars": "3 PADDING bytes are inserted, n goes at offset 4", "out": "" },
+        { "step": "char d", "vars": "1 byte at offset 8, so 9 bytes used", "out": "" },
+        { "step": "the struct is rounded up to a multiple of 4", "vars": "3 more padding bytes: 12 in total", "out": "" },
+        { "step": "the plain sum of the members", "vars": "1 + 4 + 1 = 6", "out": "12 6" }
+      ],
+      "explanation": "A struct is not just its members stacked together. The compiler inserts padding so each member is correctly aligned, so sizeof(struct) is usually larger than the sum. Putting the big members first wastes less."
+    }
+  ]
+}

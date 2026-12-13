@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam mode - Exam Prep</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <span class="brand">Exam Prep</span>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/challenges">Coding challenges</a>
+    <a href="/tracing">Predict the output</a>
+    <a href="/exam" class="here">Exam mode</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="gccbadge" id="bankinfo"></span>
+</header>
+
+<main>
+
+  <!-- ---------- settings ---------- -->
+  <section id="setup">
+    <h1>Exam mode</h1>
+    <p class="lede">One question at a time, a countdown, and no answers until you submit.</p>
+
+    <div class="card" style="max-width:560px">
+      <label class="field">
+        <span>Difficulty</span>
+        <select id="difficulty">
+          <option value="Mixed" selected>Mixed</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Number of questions</span>
+        <select id="count">
+          <option value="10">10</option>
+          <option value="20" selected>20</option>
+          <option value="all">Full set</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Question type</span>
+        <select id="qtype">
+          <option value="all" selected>Both kinds</option>
+          <option value="output">Predict the output only</option>
+          <option value="knowledge">Library and theory only</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Time</span>
+        <select id="minutes">
+          <option value="auto" selected>Auto (90 s per question)</option>
+          <option value="10">10 minutes</option>
+          <option value="20">20 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60">60 minutes</option>
+          <option value="0">No limit</option>
+        </select>
+      </label>
+
+      <p class="small muted">Question order and answer order are shuffled on every attempt.</p>
+      <button id="start" class="primary">Start exam</button>
+      <p id="setupmsg" class="small" style="color:var(--bad)"></p>
+    </div>
+  </section>
+
+  <!-- ---------- the exam ---------- -->
+  <section id="exam" class="hidden">
+    <div class="examhead">
+      <span class="timer" id="timer">--:--</span>
+      <span class="muted" id="progress"></span>
+      <span class="spacer" style="flex:1"></span>
+      <button id="markbtn">Mark for review</button>
+      <button id="submitbtn" class="primary">Submit exam</button>
+    </div>
+
+    <div class="grid2" style="grid-template-columns: 1fr 260px">
+      <div>
+        <div class="card" id="qcard"></div>
+        <div class="row">
+          <button id="prev">&larr; Previous</button>
+          <button id="next">Next &rarr;</button>
+          <span class="spacer" style="flex:1"></span>
+          <button id="clearans">Clear answer</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3 style="margin-top:0">Questions</h3>
+          <div class="navgrid" id="navgrid"></div>
+          <p class="small muted" style="margin-top:12px">
+            Blue = answered &middot; Yellow = marked for review
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- results ---------- -->
+  <section id="results" class="hidden">
+    <h1>Result</h1>
+    <div class="card">
+      <div class="row" style="gap:28px">
+        <div>
+          <div class="scorebig" id="scorebig"></div>
+          <div class="muted" id="scoresub"></div>
+        </div>
+        <div style="flex:1">
+          <table class="data" id="bytopic"></table>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button id="again" class="primary">New exam</button>
+        <a class="btn" href="/">Home</a>
+      </div>
+    </div>
+
+    <h2>Review every question</h2>
+    <div class="row" style="margin-bottom:12px">
+      <button id="filterall" class="primary">All</button>
+      <button id="filterwrong">Wrong and skipped only</button>
+    </div>
+    <div id="review"></div>
+  </section>
+
+</main>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/exam.js"></script>
+</body>
+</html>

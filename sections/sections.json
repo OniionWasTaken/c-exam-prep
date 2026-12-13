@@ -1,0 +1,31 @@
+{
+  "sections": [
+    {
+      "id": "c-programming",
+      "name": "C Programming",
+      "code": "EE 251 / COE 281",
+      "description": "Coding challenges and exam-mode MCQs built from the Lab 6 and Lab 7 style: embedded and electrical examples, predict-the-output quizzes, and standard library questions.",
+      "active": true,
+      "challenges_file": "challenges.json",
+      "mcqs_file": "mcqs.json"
+    },
+    {
+      "id": "digital-systems",
+      "name": "Digital Systems",
+      "code": "",
+      "description": "Not set up yet. Add sections/digital-systems/challenges.json and mcqs.json, then flip \"active\" to true in sections.json.",
+      "active": false,
+      "challenges_file": "challenges.json",
+      "mcqs_file": "mcqs.json"
+    },
+    {
+      "id": "circuits",
+      "name": "Circuit Theory",
+      "code": "",
+      "description": "Not set up yet. Add sections/circuits/challenges.json and mcqs.json, then flip \"active\" to true in sections.json.",
+      "active": false,
+      "challenges_file": "challenges.json",
+      "mcqs_file": "mcqs.json"
+    }
+  ]
+}

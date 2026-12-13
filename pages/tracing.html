@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predict the output - Exam Prep</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <span class="brand">Exam Prep</span>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/challenges">Coding challenges</a>
+    <a href="/tracing" class="here">Predict the output</a>
+    <a href="/exam">Exam mode</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="gccbadge" id="bankinfo"></span>
+</header>
+
+<main>
+  <h1>Predict the output</h1>
+  <p class="lede" id="intro"></p>
+
+  <div class="card" id="controls">
+    <div class="row">
+      <label class="field" style="margin:0">
+        <span>Difficulty</span>
+        <select id="difficulty">
+          <option value="Mixed" selected>Mixed</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </label>
+      <label class="field" style="margin:0">
+        <span>Topic</span>
+        <select id="topic"><option value="all" selected>All topics</option></select>
+      </label>
+      <label class="field" style="margin:0">
+        <span>Order</span>
+        <select id="order">
+          <option value="shuffle" selected>Shuffled</option>
+          <option value="inorder">In order</option>
+        </select>
+      </label>
+      <span class="spacer" style="flex:1"></span>
+      <button id="restart">Start again</button>
+    </div>
+    <p class="small muted" id="streak" style="margin:10px 0 0"></p>
+  </div>
+
+  <div id="drill"></div>
+</main>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/tracing.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Prep</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <span class="brand">Exam Prep</span>
+  <nav>
+    <a href="/" class="here">Home</a>
+    <a href="/challenges">Coding challenges</a>
+    <a href="/tracing">Predict the output</a>
+    <a href="/exam">Exam mode</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="gccbadge" id="gccbadge">checking gcc...</span>
+</header>
+
+<main>
+  <h1>Sections</h1>
+  <p class="lede">Pick a course. Each one keeps its content in its own folder under <code>sections/</code>.</p>
+
+  <div id="sections" class="grid3"></div>
+
+  <h2>Your progress</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Past exam attempts</h3>
+      <div id="attempts"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Weakest topics</h3>
+      <p class="small muted" style="margin-top:0">Topics you have got wrong most often in exam mode.</p>
+      <div id="weak"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Coding challenges solved</h3>
+    <div id="solved"></div>
+    <div class="row" style="margin-top:14px">
+      <button id="clear" class="danger">Clear all saved progress</button>
+    </div>
+  </div>
+</main>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/home.js"></script>
+</body>
+</html>
