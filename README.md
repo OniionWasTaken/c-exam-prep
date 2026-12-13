@@ -527,6 +527,28 @@ Commits are attributed to `OniionWasTaken@users.noreply.github.com`, GitHub's
 private address for your account, so your university address stays out of the
 public commit log.
 
+#### The repository has to stay public
+
+This was tried and measured, not assumed. Setting the repository to private
+**unpublishes the Pages site**: the Pages API immediately returns 404 and the
+URL starts serving nothing. The site appears to survive for about ten minutes
+only because the CDN keeps serving a cached copy - a request with a cache
+buster returns 404 straight away. GitHub Pages serves private repositories only
+on Pro, Team and Enterprise; this account is on Free.
+
+So the choice is:
+
+- **public repository, working site** - what is set up now, or
+- **private repository, no site** - use the Claude artifact copy instead, which
+  is private to your account and opens on any device you sign in on, or
+- **GitHub Pro**, which allows both.
+
+One thing worth being clear about: the published site serves `data/mcqs.json`,
+`data/tracing.json` and `data/challenges.json` to anyone with the link. Making
+the repository private would hide the source listing but not the question bank,
+because the site itself hands it out. Hiding the content means taking the site
+down, not just delisting the repository.
+
 Only `web/` is served as a web page. The rest of the repository is readable as
 source but never served, which is the point of the next paragraph.
 
