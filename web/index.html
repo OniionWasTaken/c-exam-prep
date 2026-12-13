@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C Exam Prep</title>
-<meta name="claude:search" content="A revision webapp for a university C programming course. It has three study modes: timed multiple-choice exams with a question navigator and a full answer review, predict-the-output tracing drills where you type what a code fragment prints and then read a step-by-step trace, and a reference of coding challenges with worked solutions explained line by line. Scores and weak topics are kept in the browser. Like a quiz app or flashcard trainer for C syntax, operators, pointers and the standard library.">
+<meta name="claude:search" content="A revision webapp for a university C programming course. It has three study modes: timed multiple-choice exams with a question navigator and a full answer review, predict-the-output tracing drills where you type what a code fragment prints and then read a step-by-step trace, and coding challenges you write and compile in the browser, each run against test cases and explained line by line. Scores and weak topics are kept in the browser. Like a quiz app or flashcard trainer for C syntax, operators, pointers and the standard library.">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -44,19 +44,23 @@
     </div>
     <div class="card">
       <h3 style="margin-top:0">Challenges</h3>
-      <p class="small"><strong id="n-challenges">0</strong> problems with worked solutions explained
-      line by line, and a self-check for your output.</p>
+      <p class="small"><strong id="n-challenges">0</strong> problems. Write C, compile and run it
+      against the test cases, then read the worked solution line by line.</p>
       <a class="btn primary" href="#challenges">Open</a>
     </div>
   </div>
 
   <div class="card notice">
     <h3 style="margin-top:0">About compiling</h3>
-    <p class="small" style="margin-bottom:0">A web page cannot run <code>gcc</code>, so this hosted copy
-    does not compile your code. Everything else works exactly the same. The challenge section lets you
-    paste what your program printed and checks it against the real expected output for each test case.
-    The local version of this app (<code>start.bat</code> on your laptop) does compile and run your C
-    with the gcc that came with Code::Blocks.</p>
+    <p class="small">The challenges compile and run for real, with <strong>gcc 14.2.0</strong> and
+    <code>-Wall -Wextra -std=c11</code> - the same version and the same flags as the local app. A web
+    page cannot run a compiler itself, so your code is sent to
+    <a href="https://godbolt.org" target="_blank" rel="noopener">godbolt.org</a> (Compiler Explorer),
+    built there, run against every test case, and the output compared. Nothing else leaves this page:
+    your scores and drafts stay in this browser.</p>
+    <p class="small" style="margin-bottom:0">Offline, each challenge still lets you paste what your
+    program printed and checks it against the expected output. The local version
+    (<code>start.bat</code>) compiles entirely on your own machine and needs no internet at all.</p>
   </div>
 
   <h2>Your progress</h2>

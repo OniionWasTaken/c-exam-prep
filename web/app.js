@@ -640,10 +640,73 @@ function renderReview(filter) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Challenges (reference + self-check, no compiler)                    */
+/* The compiler                                                        */
+/*                                                                     */
+/* A static page cannot run gcc, so it asks Compiler Explorer to do it:*/
+/* real gcc 14.2.0, the same version and the same flags as the local   */
+/* app, with stdin and a 20-second kill on runaway programs.           */
+/* ------------------------------------------------------------------ */
+
+const CE_URL = 'https://godbolt.org/api/compiler/cg142/compile';
+const CE_FLAGS = '-Wall -Wextra -std=c11 -lm';
+
+/* gcc is asked for colour, so the text arrives wrapped in ANSI escapes. */
+function stripAnsi(s) {
+  return String(s || '').replace(/\u001b\[[0-9;]*[A-Za-z]/g, '');
+}
+
+function ceLines(arr) {
+  return (arr || []).map((l) => stripAnsi(l.text)).join('\n');
+}
+
+/* Compile once and run against one test case. Returns a plain object the
+   rest of the page can read without knowing anything about the API. */
+async function compileAndRun(code, stdin) {
+  const body = {
+    source: code,
+    options: {
+      userArguments: CE_FLAGS,
+      executeParameters: { args: [], stdin: stdin || '' },
+      compilerOptions: { executorRequest: true, skipAsm: true },
+      filters: { execute: true },
+    },
+    lang: 'c',
+    allowStoreCodeDebug: false,
+  };
+
+  const r = await fetch(CE_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`the compiler service answered ${r.status}`);
+  const j = await r.json();
+
+  const build = j.buildResult || {};
+  // gcc calls the file <source>; say main.c, as the local app does.
+  const diagnostics = (ceLines(build.stderr) + '\n' + ceLines(build.stdout))
+    .replace(/<source>/g, 'main.c')
+    .trim();
+
+  if (build.code !== 0) {
+    return { compiled: false, diagnostics, stdout: '', timedOut: false, exitCode: build.code };
+  }
+  return {
+    compiled: true,
+    diagnostics,                       // warnings, when it built anyway
+    stdout: ceLines(j.stdout),
+    stderr: ceLines(j.stderr),
+    timedOut: !!j.timedOut,
+    exitCode: j.code,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Challenges                                                          */
 /* ------------------------------------------------------------------ */
 
 let currentChallenge = null;
+let running = false;
 
 function setupChallenges() {
   renderChallengeList();
@@ -696,36 +759,41 @@ function renderChallengeDetail() {
       ${samples || '<p class="small muted">No sample given.</p>'}
     </div>
 
-    <div class="editorcols">
-      <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <h3 style="margin:0">Your code</h3>
-          <div class="row">
-            <button id="c-copy" class="small">Copy</button>
-            <button id="c-reset" class="small">Reset</button>
-          </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">Your code</h3>
+        <div class="row">
+          <button id="c-copy" class="small">Copy</button>
+          <button id="c-reset" class="small">Reset to starter</button>
         </div>
-        <textarea class="code" id="c-editor" spellcheck="false"></textarea>
-        <p class="small muted" style="margin-bottom:0">Saved in this browser as you type. Copy it into
-        Code::Blocks, or into the local app, to compile and run it.</p>
       </div>
+      <textarea class="code" id="c-editor" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="c-submit" class="primary">Compile and run</button>
+        <button id="c-showsol">Show suggested solution</button>
+        <span class="small muted" id="c-saving"></span>
+      </div>
+      <p class="small muted" style="margin-bottom:0">
+        Compiled by <strong>gcc 14.2.0</strong> with <code>${esc(CE_FLAGS)}</code> at
+        <a href="https://godbolt.org" target="_blank" rel="noopener">godbolt.org</a>, because a web page
+        cannot run a compiler itself. Your code is sent there to be built and run. Nothing else is.
+      </p>
+    </div>
 
-      <div>
-        <div class="card">
-          <h3 style="margin-top:0">Self-check</h3>
-          <p class="small muted" style="margin-top:0">Run your program on your own machine, paste what it
-          printed, and this compares it with the real expected output. Trailing spaces and line endings
-          are ignored.</p>
-          <div id="c-tests"></div>
-        </div>
-        <div class="card">
-          <div class="row" style="justify-content:space-between">
-            <h3 style="margin:0">Suggested solution</h3>
-            <button id="c-showsol" class="small">Show</button>
-          </div>
-          <div id="c-solution"></div>
-        </div>
-      </div>
+    <div id="c-output"></div>
+
+    <div class="card">
+      <details>
+        <summary><strong>No internet? Check your output by hand</strong></summary>
+        <p class="small muted">Run the program on your own machine, paste what it printed, and this
+        compares it with the expected output. Trailing spaces and line endings are ignored.</p>
+        <div id="c-tests"></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Suggested solution</h3>
+      <div id="c-solution"></div>
     </div>`;
 
   const ed = document.getElementById('c-editor');
@@ -740,8 +808,12 @@ function renderChallengeDetail() {
   let timer = null;
   ed.addEventListener('input', () => {
     clearTimeout(timer);
+    document.getElementById('c-saving').textContent = '';
     timer = setTimeout(() => {
-      try { localStorage.setItem(draftKey(c.id), ed.value); } catch (e) { /* ignore */ }
+      try {
+        localStorage.setItem(draftKey(c.id), ed.value);
+        document.getElementById('c-saving').textContent = 'draft saved';
+      } catch (e) { /* ignore */ }
     }, 400);
   });
 
@@ -761,10 +833,148 @@ function renderChallengeDetail() {
     setTimeout(() => (btn.textContent = 'Copy'), 1500);
   });
 
-  renderTests();
+  document.getElementById('c-submit').addEventListener('click', submitChallenge);
   document.getElementById('c-showsol').addEventListener('click', renderSolution);
+
+  renderTests();
 }
 
+/* Compile once, then run every test case and mark them. */
+async function submitChallenge() {
+  if (running) return;
+  const c = currentChallenge;
+  const code = document.getElementById('c-editor').value;
+  const host = document.getElementById('c-output');
+  const btn = document.getElementById('c-submit');
+
+  if (!code.trim()) {
+    host.innerHTML = '<div class="card"><div class="result-banner warn">There is no code to compile.</div></div>';
+    return;
+  }
+
+  running = true;
+  btn.disabled = true;
+  btn.textContent = 'Compiling...';
+  host.innerHTML = '<div class="card"><p class="muted">Sending it to gcc...</p></div>';
+
+  const tests = c.tests || [];
+  const rows = [];
+  let compileInfo = null;
+
+  try {
+    for (let i = 0; i < tests.length; i++) {
+      btn.textContent = `Running ${i + 1} of ${tests.length}...`;
+      const t = tests[i];
+      const res = await compileAndRun(code, t.stdin);
+
+      if (!res.compiled) {
+        compileInfo = res;
+        break;                         // no point running the rest
+      }
+      compileInfo = compileInfo || res;  // keep the warnings from the first build
+
+      const actual = normalise(res.stdout);
+      const expected = normalise(t.expected_stdout);
+      rows.push({
+        name: t.name || `Test case ${i + 1}`,
+        pass: !res.timedOut && actual === expected,
+        timedOut: res.timedOut,
+        stdin: t.stdin || '',
+        actual: res.stdout,
+        expected: t.expected_stdout,
+        stderr: res.stderr,
+      });
+
+      // One hang means they all hang. Stop rather than wait out the kill again.
+      if (res.timedOut) break;
+    }
+  } catch (e) {
+    running = false;
+    btn.disabled = false;
+    btn.textContent = 'Compile and run';
+    host.innerHTML = `<div class="card">
+      <div class="result-banner warn">Could not reach the compiler: ${esc(e.message)}</div>
+      <p class="small">You are probably offline, or godbolt.org is busy. Open
+      <strong>"Check your output by hand"</strong> below, or use the local app, which compiles on
+      your own machine.</p></div>`;
+    return;
+  }
+
+  running = false;
+  btn.disabled = false;
+  btn.textContent = 'Compile and run';
+  renderRunResult(compileInfo, rows, tests.length);
+  renderSolution();
+}
+
+function renderRunResult(info, rows, total) {
+  const host = document.getElementById('c-output');
+
+  if (info && !info.compiled) {
+    host.innerHTML = `<div class="card">
+      <div class="result-banner fail">It did not compile.</div>
+      <pre class="io bad">${esc(info.diagnostics || '(no message)')}</pre>
+      <p class="small muted">Read the first error only. Later ones are often knock-on effects of it.</p>
+    </div>`;
+    return;
+  }
+
+  const passed = rows.filter((r) => r.pass).length;
+  const count = total || rows.length;
+  const all = passed === count && count > 0;
+  const firstFail = rows.find((r) => !r.pass);
+  const stoppedEarly = rows.length < count;
+
+  host.innerHTML = `<div class="card">
+    <div class="result-banner ${all ? 'pass' : 'fail'}">
+      ${all ? 'All test cases passed.' : `${passed} of ${count} test cases passed.`}
+    </div>
+
+    ${stoppedEarly ? `<p class="small muted">The program had to be stopped, so the remaining
+      ${count - rows.length} test case${count - rows.length === 1 ? '' : 's'} were not run. Fix the
+      loop that never ends and try again.</p>` : ''}
+
+    ${info && info.diagnostics ? `
+      <h3>Compiler warnings</h3>
+      <pre class="io">${esc(info.diagnostics)}</pre>
+      <p class="small muted">It built, but read these. In an exam a warning is usually a real mistake.</p>
+    ` : ''}
+
+    <table class="data">
+      <tr><th style="width:70px">Result</th><th>Test case</th></tr>
+      ${rows.map((r) => `<tr>
+        <td><strong style="color:var(--${r.pass ? 'good' : 'bad'})">${r.pass ? 'PASS' : 'FAIL'}</strong></td>
+        <td>${esc(r.name)}${r.timedOut ? ' <span class="small" style="color:var(--bad)">- still running after 20 seconds, so it was stopped</span>' : ''}</td>
+      </tr>`).join('')}
+    </table>
+
+    ${firstFail && !firstFail.timedOut ? `
+      <h3>First failure: ${esc(firstFail.name)}</h3>
+      ${firstFail.stdin ? `<div class="small muted">Input</div><pre class="io">${esc(firstFail.stdin)}</pre>` : ''}
+      <div class="grid2" style="gap:10px">
+        <div><div class="small muted">Expected</div><pre class="io good">${esc(firstFail.expected)}</pre></div>
+        <div><div class="small muted">Your output</div><pre class="io bad">${esc(firstFail.actual || '(nothing)')}</pre></div>
+      </div>
+      ${firstFail.stderr ? `<div class="small muted">Also written to stderr</div><pre class="io">${esc(firstFail.stderr)}</pre>` : ''}
+    ` : ''}
+  </div>`;
+
+  recordChallenge(currentChallenge.id, all);
+}
+
+function recordChallenge(id, solved) {
+  const p = loadProgress();
+  const key = `c-programming:${id}`;
+  const prev = p.challenges[key] || { attempts: 0, solved: false };
+  p.challenges[key] = {
+    attempts: prev.attempts + 1,
+    solved: prev.solved || solved,
+    ts: Date.now(),
+  };
+  saveProgress(p);
+}
+
+/* The offline fallback: paste what your program printed. */
 function renderTests() {
   const c = currentChallenge;
   document.getElementById('c-tests').innerHTML = (c.tests || []).map((t, i) => `

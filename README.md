@@ -432,10 +432,33 @@ examprep/
 ## The hosted copy
 
 `web/` is a standalone build of the same app for publishing as a web page. It
-has the drills, exam mode and the challenges with their solutions, but **it
-cannot compile anything** - no web page can run gcc. In place of the runner,
-each challenge there lets you paste what your program printed and compares it
-with the real expected output, test case by test case.
+has the drills, exam mode and the challenges - and the challenges **do compile
+and run**.
+
+A web page cannot run a compiler itself, so the hosted build sends your code to
+[Compiler Explorer](https://godbolt.org) and asks it to build and run the
+program. That service uses **gcc 14.2.0**, the same version as the Code::Blocks
+compiler on this laptop, with the same `-Wall -Wextra -std=c11` flags, plus
+`-lm`. Each test case is a separate request: the program is built, given that
+case's input, and its output compared the same way the local app compares it.
+
+Worth knowing:
+
+- **Your code leaves the page.** It goes to godbolt.org to be compiled. Nothing
+  else does - scores and drafts stay in your browser. The local app sends
+  nothing anywhere.
+- Compiler Explorer kills a program after **20 seconds**. The local limit is 5.
+  If one test case hangs, the run stops there rather than waiting out the kill
+  on every remaining case.
+- Each test case costs a network round trip, so a four-case challenge takes a
+  few seconds rather than being instant.
+- There is a difference worth remembering for the exam: Compiler Explorer runs
+  gcc on **Linux with glibc**, while your laptop runs **MinGW** against the
+  Windows C runtime. The compiler is the same, the C library is not. It shows
+  up in corners like `printf("%.0f", 2.5)`, which rounds differently between
+  the two. For everything in these challenges the two agree.
+- Offline, each challenge still lets you paste what your program printed and
+  checks it against the expected output.
 
 Everything else is identical, and the content files under `web/data/` are
 copies of the verified ones. After editing any content, refresh them:
